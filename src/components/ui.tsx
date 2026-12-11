@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, FolderKanban, LayoutDashboard, ListChecks, Plus, Users, Wallet, type LucideIcon } from "lucide-react";
+import { CalendarRange, Clapperboard, Film, Gauge, Plus, Users, Wallet, type LucideIcon } from "lucide-react";
 import { daysBetween, formatDate, formatPercent, relativeDue, TODAY } from "@/lib/format";
 import type { Approval, DeliverableStatus, IsoDate, ProjectStatus } from "@/lib/types";
 
@@ -126,10 +126,10 @@ export function Tabs<T extends string>({
 }
 
 const ICONS = {
-  overview: LayoutDashboard,
-  projects: FolderKanban,
-  deliverables: ListChecks,
-  schedule: CalendarDays,
+  overview: Gauge,
+  projects: Clapperboard,
+  deliverables: Film,
+  schedule: CalendarRange,
   resources: Users,
   financials: Wallet,
   plus: Plus,

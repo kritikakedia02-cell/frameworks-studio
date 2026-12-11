@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, ListChecks, Wallet } from "lucide-react";
+import { CalendarRange, Camera, CheckCircle2, ListChecks, MapPin, Package, Users, Wallet } from "lucide-react";
 import {
   BUDGET_RISK,
   bookingOn,
@@ -18,10 +18,10 @@ import {
   upcomingConflicts,
   type Conflict,
 } from "@/lib/calc";
-import { addDays, formatMoney, formatPercent, formatShortDate, relativeDue, TODAY } from "@/lib/format";
+import { addDays, daysBetween, formatDate, formatMoney, formatPercent, formatShortDate, parseDay, relativeDue, TODAY } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
-import { DueDate, Icon, Kpi, PageHeader, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
-import { DeliverableSummary, DeliverableThumb, ProjectCell, ProjectThumb } from "@/components/production";
+import { DueDate, Icon, Kpi, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
+import { DeliverableSummary, DeliverableThumb, KitIcon, ProjectCell, ProjectThumb, StageTrack } from "@/components/production";
 
 const HORIZON_DAYS = 14;
 
@@ -65,13 +65,31 @@ function AlertLinks({ projectId, reason }: { projectId: string; reason: Reason }
   );
 }
 
-function SectionTitle({ id, title, sub }: { id: string; title: string; sub?: string }) {
+/** A numbered section head, like a reel or scene number on a slate. */
+function SectionTitle({ id, num, title, sub }: { id: string; num: string; title: string; sub?: string }) {
   return (
-    <div className="section-title">
-      <h2 id={id}><span className="section-marker" aria-hidden="true" />{title}</h2>
+    <div className="section-head">
+      <span className="section-num" aria-hidden="true">{num}</span>
+      <h2 id={id}>{title}</h2>
       {sub && <span className="muted small">{sub}</span>}
+      <span className="section-rule" aria-hidden="true" />
     </div>
   );
+}
+
+const WEEKDAY = new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: "UTC" });
+const MONTH = new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: "UTC" });
+
+function initials(name = ""): string {
+  return name.split(" ").map((part) => part[0]).slice(0, 2).join("");
+}
+
+/** Production countdown: D-4 before the due date, D-DAY on it, D+2 when overdue. */
+function countdown(day: string): { label: string; tone: string } {
+  const diff = daysBetween(TODAY, day);
+  if (diff < 0) return { label: `D+${-diff}`, tone: "red" };
+  if (diff === 0) return { label: "D-DAY", tone: "amber" };
+  return { label: `D-${diff}`, tone: diff <= 3 ? "amber" : "grey" };
 }
 
 export default function OverviewPage() {
@@ -112,64 +130,119 @@ export default function OverviewPage() {
   const kit = db.equipment.map((q) => ({ item: q, today: bookingOn(bookingsForEquipment(q.id, db.bookings)) }));
   const bookedToday = db.bookings.filter((b) => b.start <= TODAY && TODAY <= b.end);
   const conflicts = upcomingConflicts(db.bookings, HORIZON_DAYS);
+  const week = addDays(TODAY, 7);
+  const shootsToday = shoots.filter((b) => b.start <= TODAY && TODAY <= b.end).length;
+  const shootsThisWeek = shoots.filter((b) => b.start <= week).length;
+  const dueThisWeek = upcoming.filter((d) => d.dueDate <= week).length;
+  const alerts = attention.flatMap((a) => a.reasons);
+  const critical = alerts.filter((r) => r.severity === "high").length;
   const resourceName = (c: Conflict) => (c.resourceType === "member" ? member(c.resourceId)?.name : equipment(c.resourceId)?.name) ?? "Resource";
 
   return (
     <div className="page">
-      <PageHeader
-        title="Studio Overview"
-        subtitle="Your studio at a glance. Projects, people, production and profitability."
-        actions={
+      <header className="hero">
+        <div>
+          <div className="eyebrow">
+            FrameWorks Studio · {WEEKDAY.format(parseDay(TODAY))} {formatDate(TODAY)} · {active.length} active productions
+          </div>
+          <h1 className="hero-title">Studio Overview</h1>
+          <p className="muted">Your studio at a glance. Projects, people, production and profitability.</p>
+        </div>
+        <div className="toolbar">
+          <Link href="/schedule" className="button"><CalendarRange size={16} strokeWidth={1.75} aria-hidden="true" /> Schedule</Link>
           <Link href="/projects/new" className="button primary">
             <Icon name="plus" size={16} /> New project
           </Link>
-        }
-      />
+        </div>
+      </header>
+
+      <section className="status-strip" aria-label="Today in the studio">
+        <a href="#shoots" className="status-cell">
+          <span className="eyebrow">On set today</span>
+          <strong className={shootsToday > 0 ? "tone-lime" : ""}>{shootsToday}</strong>
+          <span className="muted small">{shootsToday === 1 ? "shoot" : "shoots"}</span>
+        </a>
+        <a href="#shoots" className="status-cell">
+          <span className="eyebrow">Shoots · 7 days</span>
+          <strong>{shootsThisWeek}</strong>
+          <span className="muted small">scheduled</span>
+        </a>
+        <a href="#deliverables-due" className="status-cell">
+          <span className="eyebrow">In production</span>
+          <strong>{inWork}</strong>
+          <span className="muted small">deliverables</span>
+        </a>
+        <a href="#deliverables-due" className="status-cell">
+          <span className="eyebrow">Awaiting client</span>
+          <strong className={awaitingApproval > 0 ? "tone-amber" : ""}>{awaitingApproval}</strong>
+          <span className="muted small">for approval</span>
+        </a>
+        <a href="#deliverables-due" className="status-cell">
+          <span className="eyebrow">Due · 7 days</span>
+          <strong className={dueThisWeek > 0 ? "tone-amber" : ""}>{dueThisWeek}</strong>
+          <span className="muted small">deliverables</span>
+        </a>
+        <a href="#conflicts" className="status-cell">
+          <span className="eyebrow">Conflicts</span>
+          <strong className={conflicts.length > 0 ? "tone-red" : "tone-green"}>{conflicts.length}</strong>
+          <span className="muted small">double bookings</span>
+        </a>
+      </section>
 
       {/* ---------- 1. Production at a glance ---------- */}
       <section className="section-block" aria-labelledby="production">
-        <SectionTitle id="production" title="Production at a glance" sub={`${active.length} active projects`} />
+        <SectionTitle id="production" num="01" title="Production at a glance" sub={`${active.length} active projects`} />
 
         <div className="grid-3">
-          <section className="card">
+          <section className="card control-centre">
             <div className="card-header">
-              <h2>Needs attention</h2>
-              <span className="muted small">{attention.length} of {db.projects.length} projects</span>
+              <div>
+                <div className="eyebrow">Control centre</div>
+                <h2>Needs attention</h2>
+              </div>
+              <div className="chip-group">
+                {critical > 0 && <Pill tone="red">{critical} critical</Pill>}
+                {alerts.length - critical > 0 && <Pill tone="amber">{alerts.length - critical} to watch</Pill>}
+                <span className="muted small">{attention.length} of {db.projects.length} projects</span>
+              </div>
             </div>
             {attention.length === 0 ? (
               <p className="empty">No project needs attention. Deadlines, budgets and bookings are on track.</p>
             ) : (
-              <div className="alert-groups">
+              <div className="lanes">
                 {ALERT_GROUPS.map(({ category, icon: GroupIcon, hint }) => {
                   // Most severe first; the project order from projectsNeedingAttention breaks ties.
                   const rows = attention
                     .flatMap(({ project: p, reasons }) => reasons.filter((r) => r.category === category).map((r) => ({ p, r })))
                     .sort((x, y) => Number(y.r.severity === "high") - Number(x.r.severity === "high"));
-                  if (rows.length === 0) return null;
                   return (
-                    <div key={category} className="alert-group">
+                    <div key={category} className="alert-group lane">
                       <h3 className="alert-group-title">
                         <GroupIcon size={14} strokeWidth={2} aria-hidden="true" /> {category}
                         <span className="tab-count">{rows.length}</span>
-                        <span className="muted small" style={{ fontWeight: 400 }}>{hint}</span>
                       </h3>
-                      <ul className="list">
-                        {rows.map(({ p, r }) => (
-                          <li key={`${p.id}-${r.label}`}>
-                            <div className="project-cell" style={{ minWidth: 0 }}>
-                              <ProjectThumb project={p} size={28} />
-                              <div style={{ minWidth: 0 }}>
-                                <Link href={`/projects/${p.id}`} className="cell-title">{p.name}</Link>
-                                <div className="cell-sub">{p.client.name}</div>
+                      <p className="lane-hint">{hint}</p>
+                      {rows.length === 0 ? (
+                        <p className="lane-clear"><CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" /> All clear</p>
+                      ) : (
+                        <ul className="alert-tiles">
+                          {rows.map(({ p, r }) => (
+                            <li key={`${p.id}-${r.label}`} className={`alert-tile ${r.severity}`}>
+                              <div className="project-cell">
+                                <ProjectThumb project={p} size={24} />
+                                <div style={{ minWidth: 0 }}>
+                                  <Link href={`/projects/${p.id}`} className="cell-title">{p.name}</Link>
+                                  <div className="cell-sub">{p.client.name}</div>
+                                </div>
                               </div>
-                            </div>
-                            <div className="alert-detail">
-                              <Pill tone={r.severity === "high" ? "red" : "amber"}>{r.label}</Pill>
-                              <AlertLinks projectId={p.id} reason={r} />
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
+                              <div className="alert-detail">
+                                <Pill tone={r.severity === "high" ? "red" : "amber"}>{r.label}</Pill>
+                                <AlertLinks projectId={p.id} reason={r} />
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   );
                 })}
@@ -177,30 +250,37 @@ export default function OverviewPage() {
             )}
           </section>
 
-          <section className="card">
+          <section className="card" id="deliverables-due">
             <div className="card-header">
-              <h2>Upcoming deliverables</h2>
-              <span className="muted small">Overdue and next {HORIZON_DAYS} days</span>
+              <div>
+                <div className="eyebrow">Overdue and next {HORIZON_DAYS} days</div>
+                <h2>Upcoming deliverables</h2>
+              </div>
+              <Link href="/deliverables" className="small">All deliverables</Link>
             </div>
             {upcoming.length === 0 ? (
               <p className="empty">No deliverables are due in the next {HORIZON_DAYS} days.</p>
             ) : (
-              <ul className="list">
-                {upcoming.map((d) => (
-                  <li key={d.id}>
-                    <div className="project-cell">
-                      <DeliverableThumb d={d} />
-                      <div style={{ minWidth: 0 }}>
-                        <Link href={`/projects/${d.projectId}?tab=deliverables`} className="cell-title">{d.name}</Link>
-                        <div className="cell-sub">{project(d.projectId)?.client.name} · {d.status}</div>
+              <ul className="list deliverable-list">
+                {upcoming.map((d) => {
+                  const cd = countdown(d.dueDate);
+                  return (
+                    <li key={d.id}>
+                      <div className="project-cell" style={{ minWidth: 0 }}>
+                        <DeliverableThumb d={d} />
+                        <div style={{ minWidth: 0 }}>
+                          <Link href={`/projects/${d.projectId}?tab=deliverables`} className="cell-title">{d.name}</Link>
+                          <div className="cell-sub">{project(d.projectId)?.client.name}</div>
+                          <StageTrack d={d} />
+                        </div>
                       </div>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div className="num">{formatShortDate(d.dueDate)}</div>
-                      <div className={`cell-sub due ${isDeliverableOverdue(d) ? "overdue" : "soon"}`}>{relativeDue(d.dueDate)}</div>
-                    </div>
-                  </li>
-                ))}
+                      <div className="due-block">
+                        <span className={`countdown tone-${cd.tone}`} title={relativeDue(d.dueDate)}>{cd.label}</span>
+                        <span className={`cell-sub nowrap ${isDeliverableOverdue(d) ? "negative" : ""}`}>{formatShortDate(d.dueDate)}</span>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -244,9 +324,12 @@ export default function OverviewPage() {
             </div>
           </section>
 
-          <section className="card">
+          <section className="card call-sheet" id="shoots">
             <div className="card-header">
-              <h2>Upcoming shoots</h2>
+              <div>
+                <div className="eyebrow">Call sheet · next {HORIZON_DAYS} days</div>
+                <h2>Upcoming shoots</h2>
+              </div>
               <Link href="/schedule" className="small">Open schedule</Link>
             </div>
             {shoots.length === 0 ? (
@@ -256,31 +339,40 @@ export default function OverviewPage() {
                 {shoots.map((b) => {
                   const p = project(b.projectId);
                   const clashes = conflicts.filter((c) => c.first.id === b.id || c.second.id === b.id);
+                  const crew = b.memberIds.map((id) => member(id));
                   return (
-                    <li key={b.id} id={`shoot-${b.id}`}>
-                      <div className="project-cell">
-                        <span className="thumb shoot-mark" style={{ width: 36, height: 36 }} aria-hidden="true">
-                          <Camera size={17} strokeWidth={1.75} />
-                        </span>
-                        <div style={{ minWidth: 0 }}>
-                          <Link href={`/projects/${b.projectId}?tab=schedule`} className="cell-title">{b.title}</Link>
-                          <div className="cell-sub">
-                            {p?.client.name} · {b.memberIds.length} crew · {b.equipmentIds.length} kit
-                          </div>
-                          {clashes.length > 0 && (
-                            <div className="chip-group" style={{ marginTop: "0.25rem" }}>
-                              {clashes.map((c) => (
-                                <a key={conflictKey(c)} href={`#${conflictKey(c)}`} className="pill red" title="Show this conflict">
-                                  {resourceName(c)} double-booked
-                                </a>
-                              ))}
-                            </div>
-                          )}
-                        </div>
+                    <li key={b.id} id={`shoot-${b.id}`} className="shoot-row">
+                      <div className="date-block" aria-label={`${formatShortDate(b.start)}${b.end !== b.start ? ` to ${formatShortDate(b.end)}` : ""}`}>
+                        <span className="date-day">{Number(b.start.slice(8))}{b.end !== b.start && `–${Number(b.end.slice(8))}`}</span>
+                        <span className="date-month">{MONTH.format(parseDay(b.start)).toUpperCase()}</span>
                       </div>
-                      <div style={{ textAlign: "right" }}>
-                        <div className="num">{formatShortDate(b.start)}{b.end !== b.start && ` – ${formatShortDate(b.end)}`}</div>
-
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <Link href={`/projects/${b.projectId}?tab=schedule#booking-${b.id}`} className="cell-title">
+                          <Camera size={13} strokeWidth={2} className="tone-lime" aria-hidden="true" /> {b.title}
+                        </Link>
+                        <div className="cell-sub">
+                          {p?.client.name}
+                          {b.location && <> · <MapPin size={11} strokeWidth={2} aria-hidden="true" /> {b.location}</>}
+                        </div>
+                        <div className="crew-line">
+                          <span className="avatar-stack" title={crew.map((m) => m?.name).join(", ")}>
+                            {crew.slice(0, 4).map((m) => (
+                              <span key={m?.id} className="mini-avatar">{initials(m?.name)}</span>
+                            ))}
+                            {crew.length > 4 && <span className="mini-avatar more">+{crew.length - 4}</span>}
+                          </span>
+                          <span className="muted small"><Users size={11} strokeWidth={2} aria-hidden="true" /> {crew.length} crew</span>
+                          <span className="muted small"><Package size={11} strokeWidth={2} aria-hidden="true" /> {b.equipmentIds.length} kit</span>
+                        </div>
+                        {clashes.length > 0 && (
+                          <div className="chip-group" style={{ marginTop: "0.25rem" }}>
+                            {clashes.map((c) => (
+                              <a key={conflictKey(c)} href={`#${conflictKey(c)}`} className="pill red" title="Show this conflict">
+                                {resourceName(c)} double-booked
+                              </a>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </li>
                   );
@@ -319,26 +411,61 @@ export default function OverviewPage() {
 
       {/* ---------- 2. Studio operations ---------- */}
       <section className="section-block" aria-labelledby="operations">
-        <SectionTitle id="operations" title="Studio operations" sub="Crew, equipment and scheduling" />
+        <SectionTitle id="operations" num="02" title="Studio operations" sub="Crew, equipment and scheduling" />
         <div className="grid-2">
           <section className="card">
             <div className="card-header">
               <h2>Available today</h2>
               <Link href="/resources" className="small">Open resources</Link>
             </div>
-            <div className="card-body">
-              <dl className="details">
-                <dt>Team</dt>
-                <dd>{people.filter((p) => p.member.kind === "Team" && !p.today).length} of {people.filter((p) => p.member.kind === "Team").length}</dd>
-                <dt>Freelancers</dt>
-                <dd>{people.filter((p) => p.member.kind === "Freelancer" && !p.today).length} of {people.filter((p) => p.member.kind === "Freelancer").length}</dd>
-                <dt>Equipment</dt>
-                <dd>
-                  {kit.filter((k) => !k.today && !k.item.inMaintenance).length} of {kit.length}
-                  {kit.some((k) => k.item.inMaintenance) && <span className="muted"> · {kit.filter((k) => k.item.inMaintenance).length} in maintenance</span>}
-                </dd>
-              </dl>
-              <p className="muted small" style={{ marginTop: "0.75rem" }}>
+            <div className="card-body crew-board">
+              <div className="board-row">
+                <span className="eyebrow">Crew · {people.filter((x) => x.member.kind === "Team" && !x.today).length} of {people.filter((x) => x.member.kind === "Team").length} free</span>
+                <div className="board-chips">
+                  {people.filter((x) => x.member.kind === "Team").map(({ member: m, today }) => (
+                    <Link key={m.id} href={`/resources?resource=${m.id}`} className={`board-chip ${today ? "busy" : "free"}`} title={today ? `${m.name}: booked on ${today.title}` : `${m.name}: available`}>
+                      <span className="mini-avatar">{initials(m.name)}</span>
+                      {m.name.split(" ")[0]}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className="board-row">
+                <span className="eyebrow">Freelancers · {people.filter((x) => x.member.kind === "Freelancer" && !x.today).length} of {people.filter((x) => x.member.kind === "Freelancer").length} free</span>
+                <div className="board-chips">
+                  {people.filter((x) => x.member.kind === "Freelancer").map(({ member: m, today }) => (
+                    <Link key={m.id} href={`/resources?resource=${m.id}`} className={`board-chip ${today ? "busy" : "free"}`} title={today ? `${m.name}: booked on ${today.title}` : `${m.name}: available`}>
+                      <span className="mini-avatar">{initials(m.name)}</span>
+                      {m.name.split(" ")[0]}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className="board-row">
+                <span className="eyebrow">
+                  Equipment · {kit.filter((k) => !k.today && !k.item.inMaintenance).length} of {kit.length} free
+                  {kit.some((k) => k.item.inMaintenance) && ` · ${kit.filter((k) => k.item.inMaintenance).length} in maintenance`}
+                </span>
+                <div className="board-chips">
+                  {kit.map(({ item: q, today }) => (
+                    <Link
+                      key={q.id}
+                      href={`/resources?resource=${q.id}`}
+                      className={`board-chip ${q.inMaintenance ? "down" : today ? "busy" : "free"}`}
+                      title={`${q.name}: ${q.inMaintenance ? "in maintenance" : today ? `booked on ${today.title}` : "available"}`}
+                    >
+                      <KitIcon category={q.category} size={13} />
+                      {q.name.split(" ").slice(0, 2).join(" ")}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className="legend">
+                <span className="tone-green"><i className="swatch" /> Free</span>
+                <span className="tone-amber"><i className="swatch" /> Booked today</span>
+                <span className="tone-red"><i className="swatch" /> Maintenance</span>
+              </div>
+              <p className="muted small">
                 {bookedToday.length === 0
                   ? "No bookings today."
                   : `Booked today: ${bookedToday.map((b) => `${b.title} (${project(b.projectId)?.client.name})`).join(", ")}.`}
@@ -346,7 +473,7 @@ export default function OverviewPage() {
             </div>
           </section>
 
-          <section className="card">
+          <section className="card conflicts-card" id="conflicts">
             <div className="card-header">
               <h2>Upcoming conflicts</h2>
               <span className="muted small">Next {HORIZON_DAYS} days</span>
@@ -382,7 +509,7 @@ export default function OverviewPage() {
 
       {/* ---------- 3. Business performance ---------- */}
       <section className="section-block" aria-labelledby="business">
-        <SectionTitle id="business" title="Business performance" sub="Realized against forecast" />
+        <SectionTitle id="business" num="03" title="Business performance" sub="Realized against forecast" />
         <div className="kpi-groups">
           <div>
             <h3 className="kpi-group-title">Realized <span className="muted small">· {deliveredCount} delivered {deliveredCount === 1 ? "project" : "projects"}</span></h3>
@@ -402,12 +529,14 @@ export default function OverviewPage() {
               <Kpi label="Contracted revenue" value={formatMoney(totals.contract)} sub="Signed contract values" />
               <Kpi label="Current expenses" value={formatMoney(totals.actual)} sub="Recorded to date" />
               <Kpi label="Forecast expenses" value={formatMoney(totals.forecastExpenses)} sub="Expected at completion" />
-              <Kpi
-                label="Forecast project profit"
-                value={formatMoney(totals.forecastProfit)}
-                tone={totals.forecastProfit < 0 ? "negative" : undefined}
-                sub={`${formatPercent(totals.forecastMargin)} forecast margin`}
-              />
+              <div className="kpi-feature">
+                <Kpi
+                  label="Forecast project profit"
+                  value={formatMoney(totals.forecastProfit)}
+                  tone={totals.forecastProfit < 0 ? "negative" : undefined}
+                  sub={`${formatPercent(totals.forecastMargin)} forecast margin`}
+                />
+              </div>
               <Kpi
                 label="Budget utilization"
                 value={formatPercent(totals.budgetUsed)}

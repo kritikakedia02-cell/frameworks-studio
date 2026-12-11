@@ -3,49 +3,87 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { formatDate, TODAY } from "@/lib/format";
+import { parseDay, TODAY } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { Clapperboard } from "lucide-react";
+import { BrandMark, SlateStripe } from "./brand";
 import { Icon } from "./ui";
 
-const NAV = [
-  { href: "/", label: "Overview", icon: "overview" },
-  { href: "/projects", label: "Projects", icon: "projects" },
-  { href: "/deliverables", label: "Deliverables", icon: "deliverables" },
-  { href: "/schedule", label: "Schedule", icon: "schedule" },
-  { href: "/resources", label: "Resources & Team", icon: "resources" },
-  { href: "/financials", label: "Financials", icon: "financials" },
+const NAV_GROUPS = [
+  {
+    label: "Production",
+    items: [
+      { href: "/", label: "Overview", icon: "overview" },
+      { href: "/projects", label: "Projects", icon: "projects" },
+      { href: "/deliverables", label: "Deliverables", icon: "deliverables" },
+      { href: "/schedule", label: "Schedule", icon: "schedule" },
+    ],
+  },
+  {
+    label: "Studio",
+    items: [
+      { href: "/resources", label: "Resources & Team", icon: "resources" },
+      { href: "/financials", label: "Financials", icon: "financials" },
+    ],
+  },
 ] as const;
+
+const WEEKDAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
 
 function isCurrent(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
+/** "11.12.26": the date the way it is chalked on a slate. */
+function slateDate(day: string): string {
+  return `${day.slice(8, 10)}.${day.slice(5, 7)}.${day.slice(2, 4)}`;
+}
+
 export function Sidebar() {
   const pathname = usePathname();
+  const { db } = useStore();
+  const today = db.bookings.filter((b) => b.start <= TODAY && TODAY <= b.end);
+  const shootsToday = today.filter((b) => b.kind === "Shoot").length;
+  const crewToday = new Set(today.flatMap((b) => b.memberIds)).size;
+
   return (
     <aside className="sidebar">
+      <SlateStripe />
       <div className="brand">
-        <span className="brand-mark" aria-hidden="true"><Clapperboard size={17} strokeWidth={2} /></span>
+        <BrandMark size={34} />
         <div>
           <div className="brand-name">Creative Studio OS</div>
           <div className="brand-workspace">FrameWorks Studio</div>
         </div>
       </div>
-      <nav aria-label="Main">
-        <ul className="nav">
-          {NAV.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} aria-current={isCurrent(pathname, item.href) ? "page" : undefined}>
-                <Icon name={item.icon} />
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="Main" className="nav-groups">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label}>
+            <div className="nav-group-label">{group.label}</div>
+            <ul className="nav">
+              {group.items.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} aria-current={isCurrent(pathname, item.href) ? "page" : undefined}>
+                    <Icon name={item.icon} />
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
       <div className="sidebar-footer">
-        <span className="muted small">Demo date: {formatDate(TODAY)}</span>
+        <div className="day-slate" aria-label="Production day">
+          <div className="day-slate-head">
+            <span>Production day</span>
+            <span>{WEEKDAY.format(parseDay(TODAY)).toUpperCase()}</span>
+          </div>
+          <div className="day-slate-date">{slateDate(TODAY)}</div>
+          <div className="day-slate-stats">
+            <span><strong>{shootsToday}</strong> on set</span>
+            <span><strong>{crewToday}</strong> crew booked</span>
+          </div>
+        </div>
         <ResetButton />
       </div>
     </aside>
@@ -58,7 +96,7 @@ function ResetButton() {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
-      <button type="button" className="small" onClick={() => setAsking(true)}>
+      <button type="button" className="small ghost" onClick={() => setAsking(true)}>
         Reset demo data
       </button>
     );
