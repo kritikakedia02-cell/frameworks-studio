@@ -59,3 +59,23 @@ Other rules:
 - **Deliverable progress** weights each status: Not started 0, In progress 0.4, Client review 0.75, Delivered 1.
 - A **conflict** is the same person or kit in two bookings on an overlapping day.
 - **Needs attention** flags a project past its deadline, over budget, with an overdue deliverable, or with an upcoming conflict. It also flags 90% or more of the budget used, a deadline within 7 days with work open, and client-requested changes.
+
+## Working on this project
+
+`main` always holds the latest reviewed version. Make changes on a branch and merge them through a pull request:
+
+```bash
+git clone https://github.com/kritikakedia02-cell/frameworks-studio.git
+cd frameworks-studio
+npm install
+npm run dev                         # http://localhost:3000
+
+git checkout -b your-change         # one branch per change
+# ...edit, then check before you push:
+npm run lint && npx tsc --noEmit && npm test && npm run build
+git push -u origin your-change      # then open a pull request on GitHub
+```
+
+Every pull request runs the same checks on GitHub (`.github/workflows/ci.yml`). Merge when they pass and the change has been reviewed. Keep `main` up to date with `git pull` before you start a new branch.
+
+Rules that keep the numbers right: money is integer paise, business logic lives in `src/lib/`, and every calculation change needs a test in `tests/`.
