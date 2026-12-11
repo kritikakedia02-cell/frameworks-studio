@@ -1,25 +1,29 @@
 :root {
   /* Creative Studio OS palette */
-  --charcoal: #17191d;
-  --graphite: #24272d;
+  --deep-black: #0d0e10;
+  --elevated: #191b1f;
+  --slate: #24272d;
   --lime: #c7f36b;
   --ivory: #e8e5de;
 
-  --bg: var(--charcoal);
-  --surface: var(--graphite);
-  --surface-2: #2b2e35;
+  /* Black-dominant: near-black canvas, graphite layers above it. Never pure #000. */
+  --bg: var(--deep-black);
+  --surface: var(--elevated);
+  --surface-2: var(--slate);
   --text: var(--ivory);
   --muted: #a9a69f;
-  --border: #33373e;
-  --border-strong: #444850;
+  --border: #2a2d33;
+  --border-strong: #3d414a;
+  /* Form fields share their card's colour, so the outline is their only edge: 3:1 on cards and on slate. */
+  --control-border: #6e737e;
   /* Lime is for primary actions, the selected nav item and a few brand highlights only. */
   --accent: var(--lime);
   --accent-soft: rgba(199, 243, 107, 0.12);
-  --on-accent: var(--charcoal);
+  --on-accent: var(--deep-black);
   /* Links and focus use ivory-adjacent tones, so lime stays rare. */
   --link: var(--ivory);
 
-  /* Status colours. Amber = risk and upcoming, mint = done. All pass WCAG AA on graphite. */
+  /* Status colours. Amber = risk and upcoming, mint = done. All pass WCAG AA (6.2:1 or more) on every surface. */
   --green: #72c9b0;
   --green-soft: rgba(114, 201, 176, 0.14);
   --amber: #e5a45b;
@@ -42,7 +46,8 @@
   --space-6: 32px;
   --radius: 10px;
   --radius-sm: 8px;
-  --shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  /* Depth comes from the surface steps; the shadow only lifts cards off the black. */
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 
@@ -139,7 +144,7 @@ h3 {
 }
 
 .sidebar {
-  background: var(--charcoal);
+  background: var(--surface);
   position: sticky;
   top: 0;
   height: 100vh;
@@ -329,7 +334,7 @@ textarea {
   font: inherit;
   color: var(--text);
   background: var(--surface);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   padding: 0.5rem 0.5rem;
   min-width: 0;
