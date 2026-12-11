@@ -12,7 +12,7 @@ const NAV_GROUPS = [
   {
     label: "Production",
     items: [
-      { href: "/", label: "Overview", icon: "overview" },
+      { href: "/studio", label: "Overview", icon: "overview" },
       { href: "/projects", label: "Projects", icon: "projects" },
       { href: "/deliverables", label: "Deliverables", icon: "deliverables" },
       { href: "/schedule", label: "Schedule", icon: "schedule" },
@@ -30,7 +30,7 @@ const NAV_GROUPS = [
 const WEEKDAY = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
 
 function isCurrent(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return pathname.startsWith(href);
 }
 
 /** "11.12.26": the date the way it is chalked on a slate. */
@@ -84,7 +84,10 @@ export function Sidebar() {
             <span><strong>{crewToday}</strong> crew booked</span>
           </div>
         </div>
-        <ResetButton />
+        <div className="toolbar" style={{ justifyContent: "space-between" }}>
+          <ResetButton />
+          <Link href="/" className="small">Sign out</Link>
+        </div>
       </div>
     </aside>
   );

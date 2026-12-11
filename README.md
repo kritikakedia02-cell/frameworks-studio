@@ -9,6 +9,10 @@ npm test           # journey and financial-consistency tests
 npm run build
 ```
 
+Routes: `/` is the public landing page, `/signin` the demo sign-in (no accounts: it opens the demo workspace), and `/studio` the Studio Overview. The app screens keep their paths: `/projects`, `/deliverables`, `/schedule`, `/resources`, `/financials`. `/contact`, `/privacy` and `/terms` are placeholders.
+
+Pricing on the landing page is indicative prototype pricing; nothing is billed. Showcase images in `public/showcase/` are screenshots of this app with its demo data. The hero photo is by Jakob Owens on Unsplash (Unsplash License).
+
 The demo date is pinned to **11 Dec 2026** (`src/lib/format.ts`, `TODAY`). Seeded deadlines and "overdue" flags stay coherent whenever you show it.
 
 ## Demo script

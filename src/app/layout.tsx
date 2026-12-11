@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { Sidebar } from "@/components/sidebar";
-import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -10,20 +8,14 @@ const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], weigh
 
 export const metadata: Metadata = {
   title: "Creative Studio OS · FrameWorks Studio",
-  description: "Make creativity run smoothly. Projects, people, production and profitability for video production studios.",
+  description: "Creative work. Operational clarity. Projects, people, production and profitability for video production studios.",
 };
 
+/** Fonts and the page frame only. The app shell lives in (app)/layout.tsx; public pages in (site). */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${mono.variable}`}>
-      <body>
-        <StoreProvider>
-          <div className="shell">
-            <Sidebar />
-            <main className="content">{children}</main>
-          </div>
-        </StoreProvider>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
