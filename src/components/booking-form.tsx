@@ -1,0 +1,131 @@
+"use client";
+
+import { useState } from "react";
+import { conflictsFor } from "@/lib/calc";
+import { formatShortDate, TODAY } from "@/lib/format";
+import { useLookups, useStore } from "@/lib/store";
+import { BOOKING_KINDS, type Booking, type BookingKind } from "@/lib/types";
+
+/**
+ * Books people and kit for a project on a date range. Warns about double bookings
+ * while the form is open, but still lets the owner save: a clash is sometimes intended.
+ */
+export function BookingForm({ projectId, onDone }: { projectId?: string; onDone: () => void }) {
+  const { db, addBooking } = useStore();
+  const { member, equipment, project } = useLookups();
+  const [chosenProject, setChosenProject] = useState(projectId ?? db.projects.find((p) => p.status !== "Delivered")?.id ?? "");
+  const [title, setTitle] = useState("");
+  const [kind, setKind] = useState<BookingKind>("Shoot");
+  const [start, setStart] = useState(TODAY);
+  const [end, setEnd] = useState(TODAY);
+  const [location, setLocation] = useState("");
+  const [memberIds, setMemberIds] = useState<string[]>([]);
+  const [equipmentIds, setEquipmentIds] = useState<string[]>([]);
+  const [error, setError] = useState("");
+
+  const team = project(chosenProject)?.team.map((t) => t.memberId) ?? [];
+  const people = [...db.members].sort((a, b) => Number(team.includes(b.id)) - Number(team.includes(a.id)));
+
+  const draft: Booking = { id: "draft", projectId: chosenProject, title, kind, start, end: end < start ? start : end, location, memberIds, equipmentIds };
+  const conflicts = conflictsFor(draft, db.bookings);
+
+  function toggle(list: string[], id: string, setter: (next: string[]) => void) {
+    setter(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!chosenProject) return setError("Select a project.");
+    if (!title.trim()) return setError("Enter a title for the booking.");
+    if (!start || !end) return setError("Enter the start and end dates.");
+    if (end < start) return setError("The end date must be on or after the start date.");
+    if (memberIds.length === 0 && equipmentIds.length === 0) return setError("Select at least one person or one item of equipment.");
+    addBooking({ projectId: chosenProject, title: title.trim(), kind, start, end, location: location.trim(), memberIds, equipmentIds });
+    onDone();
+  }
+
+  return (
+    <form className="inline-form" onSubmit={submit} noValidate>
+      {!projectId && (
+        <label className="field">
+          <span>Project</span>
+          <select value={chosenProject} onChange={(e) => setChosenProject(e.target.value)}>
+            {db.projects.filter((p) => p.status !== "Delivered").map((p) => (
+              <option key={p.id} value={p.id}>{p.name} · {p.client.name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className="field">
+        <span>Title</span>
+        <input placeholder="e.g. Promo shoot day 1" value={title} onChange={(e) => setTitle(e.target.value)} />
+      </label>
+      <label className="field">
+        <span>Type</span>
+        <select value={kind} onChange={(e) => setKind(e.target.value as BookingKind)}>
+          {BOOKING_KINDS.map((k) => <option key={k}>{k}</option>)}
+        </select>
+      </label>
+      <label className="field">
+        <span>Start</span>
+        <input type="date" value={start} onChange={(e) => { setStart(e.target.value); if (end < e.target.value) setEnd(e.target.value); }} />
+      </label>
+      <label className="field">
+        <span>End</span>
+        <input type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
+      </label>
+      <label className="field">
+        <span>Location</span>
+        <input placeholder="e.g. Andheri nursery" value={location} onChange={(e) => setLocation(e.target.value)} />
+      </label>
+
+      <fieldset className="field wide" style={{ border: "none" }}>
+        <span>People {team.length > 0 && <span className="muted">(project team listed first)</span>}</span>
+        <div className="chip-group">
+          {people.map((m) => (
+            <label key={m.id} className="chip">
+              <input type="checkbox" checked={memberIds.includes(m.id)} onChange={() => toggle(memberIds, m.id, setMemberIds)} />
+              {m.name} <span className="muted">· {m.role}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="field wide" style={{ border: "none" }}>
+        <span>Equipment</span>
+        <div className="chip-group">
+          {db.equipment.map((q) => (
+            <label key={q.id} className="chip" title={q.inMaintenance ? "In maintenance" : undefined} style={q.inMaintenance ? { opacity: 0.5 } : undefined}>
+              <input type="checkbox" disabled={q.inMaintenance} checked={equipmentIds.includes(q.id)} onChange={() => toggle(equipmentIds, q.id, setEquipmentIds)} />
+              {q.name}
+              {q.inMaintenance && <span className="muted">· maintenance</span>}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {conflicts.length > 0 && (
+        <div className="banner warning wide" role="status">
+          <div>
+            <strong>Double booking.</strong>
+            <ul style={{ margin: "0.25rem 0 0 1.1rem" }}>
+              {conflicts.map((c, i) => (
+                <li key={i}>
+                  {c.resourceType === "member" ? member(c.resourceId)?.name : equipment(c.resourceId)?.name} is already booked for{" "}
+                  {c.second.title} ({project(c.second.projectId)?.name}) on {formatShortDate(c.from)}
+                  {c.to !== c.from && ` to ${formatShortDate(c.to)}`}.
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+      {error && <span className="field-error wide" role="alert">{error}</span>}
+
+      <div className="form-actions wide">
+        <button type="button" className="ghost" onClick={onDone}>Cancel</button>
+        <button type="submit" className="primary">{conflicts.length > 0 ? "Book anyway" : "Add to schedule"}</button>
+      </div>
+    </form>
+  );
+}

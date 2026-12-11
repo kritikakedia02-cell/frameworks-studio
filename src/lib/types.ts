@@ -1,0 +1,129 @@
+/** Money is always integer paise. Convert to rupees only at the display edge. */
+export type Paise = number;
+
+/** A calendar day in Asia/Kolkata, written YYYY-MM-DD. */
+export type IsoDate = string;
+
+export const PROJECT_STATUSES = [
+  "Planning",
+  "Pre-production",
+  "Production",
+  "Post-production",
+  "Delivered",
+  "On hold",
+] as const;
+export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+
+export const DELIVERABLE_STATUSES = ["Not started", "In progress", "Client review", "Delivered"] as const;
+export type DeliverableStatus = (typeof DELIVERABLE_STATUSES)[number];
+
+export const APPROVALS = ["Not sent", "Pending", "Changes requested", "Approved"] as const;
+export type Approval = (typeof APPROVALS)[number];
+
+export const BOOKING_KINDS = ["Shoot", "Recce", "Edit", "Voice-over", "Review"] as const;
+export type BookingKind = (typeof BOOKING_KINDS)[number];
+
+export const EXPENSE_CATEGORIES = [
+  "Crew & freelancers",
+  "Equipment rental",
+  "Location",
+  "Travel & food",
+  "Post-production",
+  "Props & set",
+  "Miscellaneous",
+] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+
+export interface Client {
+  name: string;
+  contactName: string;
+  email: string;
+  phone: string;
+}
+
+export interface TeamAssignment {
+  memberId: string;
+  role: string;
+}
+
+export interface Project {
+  id: string;
+  code: string;
+  name: string;
+  type: string;
+  client: Client;
+  scope: string;
+  contractValue: Paise;
+  estimatedBudget: Paise;
+  startDate: IsoDate;
+  deadline: IsoDate;
+  status: ProjectStatus;
+  team: TeamAssignment[];
+  createdAt: string;
+}
+
+export interface Deliverable {
+  id: string;
+  projectId: string;
+  name: string;
+  ownerId: string | null;
+  dueDate: IsoDate;
+  status: DeliverableStatus;
+  approval: Approval;
+  revisions: number;
+}
+
+export interface Member {
+  id: string;
+  name: string;
+  role: string;
+  kind: "Team" | "Freelancer";
+  dayRate: Paise | null;
+  phone: string;
+}
+
+export interface Equipment {
+  id: string;
+  name: string;
+  category: string;
+  inMaintenance: boolean;
+}
+
+export interface Booking {
+  id: string;
+  projectId: string;
+  title: string;
+  kind: BookingKind;
+  start: IsoDate;
+  end: IsoDate;
+  location: string;
+  memberIds: string[];
+  equipmentIds: string[];
+}
+
+export interface Expense {
+  id: string;
+  projectId: string;
+  date: IsoDate;
+  category: ExpenseCategory;
+  description: string;
+  paidTo: string;
+  amount: Paise;
+}
+
+export interface Activity {
+  id: string;
+  projectId: string;
+  at: string;
+  text: string;
+}
+
+export interface Db {
+  projects: Project[];
+  deliverables: Deliverable[];
+  members: Member[];
+  equipment: Equipment[];
+  bookings: Booking[];
+  expenses: Expense[];
+  activity: Activity[];
+}

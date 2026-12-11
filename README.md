@@ -1,0 +1,57 @@
+# FrameWorks Studio: operations prototype
+
+A clickable prototype of an operations platform for small video production houses. It covers projects, deliverables, team and equipment, the shoot schedule, and project profitability. It has no backend. Data lives in the browser (`localStorage`), and **Reset demo data** in the sidebar restores the seed.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # journey and financial-consistency tests
+npm run build
+```
+
+The demo date is pinned to **11 Dec 2026** (`src/lib/format.ts`, `TODAY`). Seeded deadlines and "overdue" flags stay coherent whenever you show it.
+
+## Demo script
+
+### Part 1: Urban Plant, the primary project (pre-loaded)
+
+Monthly Video Production (FW-106): ₹2,00,000 contract, five promotional videos, ₹1,20,000 actual expenses, ₹80,000 current profit before overheads, 40% margin.
+
+1. **Overview.** Urban Plant appears in Needs attention (92% of budget used, client changes on one video) and in Upcoming deliverables.
+2. **Project workspace.** Projects → Monthly Video Production. Deliverables show one delivered, one in client review, one with client changes. Team, Schedule, Expenses and Activity tabs hold its history.
+3. **Financials.** Its row reads ₹2,00,000 contracted, ₹1,20,000 actual, ₹80,000 (40%) current profit and ₹70,000 (35%) forecast profit. Revenue is not recognized yet, because the project is not delivered.
+4. **Overrun.** The banner names Wedding Season Ads as over budget by ₹15,000. Choose **Over-budget projects** in the scope menu. Location is 30% of its spend, against about 18% on other projects.
+
+### Part 2: the full flow on a new project
+
+1. **Create project.** Projects → New project → **Fill example: Urban Plant January order** → Create project.
+2. **Define deliverables.** The five videos come from the form. Add more from the Deliverables tab.
+3. **Assign resources.** Team & resources tab → assign Kabir Singh, Neha Iyer, Sana Qureshi and Vikram Joshi.
+4. **Schedule production.** Schedule tab → book a shoot on **15 Dec** with Kabir and the Sony FX6. A double-booking warning appears, because both are on the Brew & Co. shoot. Move it to **7 Jan** and the warning clears. The booking appears on the Schedule screen.
+5. **Update deliverable progress.** Deliverables tab → Send for review → Approve, or Request changes, which counts a revision. Progress updates on the workspace, the Projects list and the Overview.
+6. **Record expenses.** Expenses tab. These five lines total ₹1,20,000:
+   Crew & freelancers ₹45,000 · Equipment rental ₹30,000 · Location ₹15,000 · Post-production ₹20,000 · Travel & food ₹10,000.
+7. **View profitability.** Financials → ₹80,000 (40%) current profit, ₹70,000 (35%) forecast profit.
+
+## How the numbers work (`src/lib/calc.ts`)
+
+Money is integer paise, formatted only for display. Revenue is recognized when a project is delivered. The prototype has no invoices, so delivery is the only signal.
+
+| Term | Formula |
+|---|---|
+| Contracted revenue | Signed contract value |
+| Recognized revenue | Contract value of delivered projects. ₹0 while open |
+| Actual expenses | Every expense recorded so far |
+| Forecast expenses | Delivered: actual. Open: estimated budget, or actual if higher |
+| Current profit before overheads | Contracted revenue − actual expenses |
+| Forecast project profit | Contracted revenue − forecast expenses |
+| Project margin | Profit ÷ contracted revenue. Totals divide summed profit by summed revenue, so they are weighted by contract value |
+| Budget utilization | Actual expenses ÷ estimated budget. Above 100% is over budget |
+
+Studio totals are the sum of the project figures, so they always match the project rows. Tests check this for every money figure.
+
+Other rules:
+
+- **Deliverable progress** weights each status: Not started 0, In progress 0.4, Client review 0.75, Delivered 1.
+- A **conflict** is the same person or kit in two bookings on an overlapping day.
+- **Needs attention** flags a project past its deadline, over budget, with an overdue deliverable, or with an upcoming conflict. It also flags 90% or more of the budget used, a deadline within 7 days with work open, and client-requested changes.
