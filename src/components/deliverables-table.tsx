@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useLookups, useStore } from "@/lib/store";
 import { DELIVERABLE_STATUSES, type Deliverable, type DeliverableStatus } from "@/lib/types";
-import { ApprovalPill, DueDate } from "./ui";
+import { ApprovalPill, DueDate, Pill } from "./ui";
+import { DeliverableThumb, StageTrack } from "./production";
 
 /** One table for deliverables, used in the project workspace and across all projects. */
 export function DeliverablesTable({
@@ -30,7 +31,7 @@ export function DeliverablesTable({
             <th>Deliverable</th>
             <th>Owner</th>
             <th>Due</th>
-            <th>Status</th>
+            <th>Stage</th>
             <th>Client approval</th>
             <th className="right">Revisions</th>
             <th>Next step</th>
@@ -45,12 +46,17 @@ export function DeliverablesTable({
             return (
               <tr key={d.id}>
                 <td>
-                  <div className="cell-title">{d.name}</div>
-                  {showProject && p && (
-                    <Link href={`/projects/${p.id}`} className="cell-sub">
-                      {p.name} · {p.client.name}
-                    </Link>
-                  )}
+                  <div className="project-cell">
+                    <DeliverableThumb d={d} />
+                    <div style={{ minWidth: 0 }}>
+                      <div className="cell-title">{d.name}</div>
+                      {showProject && p && (
+                        <Link href={`/projects/${p.id}`} className="cell-sub">
+                          {p.name} · {p.client.name}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
                 </td>
                 <td>
                   <select
@@ -67,8 +73,10 @@ export function DeliverablesTable({
                 </td>
                 <td><DueDate day={d.dueDate} done={d.status === "Delivered"} /></td>
                 <td>
+                  <StageTrack d={d} />
                   <select
                     className="inline"
+                    style={{ marginTop: "0.5rem" }}
                     aria-label={`Status of ${d.name}`}
                     value={d.status}
                     onChange={(e) => updateDeliverable(d.id, { status: e.target.value as DeliverableStatus })}
@@ -79,7 +87,9 @@ export function DeliverablesTable({
                   </select>
                 </td>
                 <td><ApprovalPill approval={d.approval} /></td>
-                <td className="right num">{d.revisions}</td>
+                <td className="right num">
+                  {d.revisions > 0 ? <Pill tone="amber">{d.revisions} {d.revisions === 1 ? "round" : "rounds"}</Pill> : <span className="muted">0</span>}
+                </td>
                 <td>
                   <NextStep d={d} onStep={(step) => deliverableStep(d.id, step)} />
                 </td>
@@ -97,7 +107,7 @@ function NextStep({ d, onStep }: { d: Deliverable; onStep: (step: "send" | "chan
   if (d.approval === "Pending") {
     return (
       <div className="toolbar">
-        <button type="button" className="small primary" onClick={() => onStep("approve")}>Approve</button>
+        <button type="button" className="small approve" onClick={() => onStep("approve")}>Approve</button>
         <button type="button" className="small" onClick={() => onStep("changes")}>Request changes</button>
       </div>
     );

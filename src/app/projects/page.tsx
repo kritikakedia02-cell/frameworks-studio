@@ -8,6 +8,7 @@ import { addDays, formatMoney, formatPercent, TODAY } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
 import { DueDate, Icon, PageHeader, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
+import { ProjectThumb } from "@/components/production";
 
 type DeadlineFilter = "all" | "30" | "overdue";
 
@@ -105,10 +106,15 @@ export default function ProjectsPage() {
                 return (
                   <tr key={p.id} className="clickable" onClick={() => router.push(`/projects/${p.id}`)}>
                     <td>
-                      <Link href={`/projects/${p.id}`} className="cell-title" onClick={(e) => e.stopPropagation()}>
-                        {p.name}
-                      </Link>
-                      <div className="cell-sub">{p.code} · {p.type}</div>
+                      <div className="project-cell">
+                        <ProjectThumb project={p} />
+                        <div style={{ minWidth: 0 }}>
+                          <Link href={`/projects/${p.id}`} className="cell-title" onClick={(e) => e.stopPropagation()}>
+                            {p.name}
+                          </Link>
+                          <div className="cell-sub">{p.code} · {p.type}</div>
+                        </div>
+                      </div>
                     </td>
                     <td>{p.client.name}</td>
                     <td><ProjectStatusPill status={p.status} /></td>

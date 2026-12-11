@@ -2,13 +2,35 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Camera, UserRound, Users } from "lucide-react";
+import { KitIcon } from "@/components/production";
 import { bookingOn, bookingsForEquipment, bookingsForMember, conflictsFor, isActive, nextBooking, upcomingConflicts } from "@/lib/calc";
-import { formatMoney, formatShortDate } from "@/lib/format";
+import { addDays, formatMoney, formatShortDate, TODAY } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
 import type { Booking, Member } from "@/lib/types";
-import { Kpi, PageHeader, Pill, Tabs } from "@/components/ui";
+import { Kpi, PageHeader, Pill, ProgressBar, Tabs } from "@/components/ui";
 
 type TabId = "team" | "freelancers" | "equipment";
+
+const WINDOW_DAYS = 14;
+
+function initials(name: string): string {
+  return name.split(" ").map((part) => part[0]).slice(0, 2).join("");
+}
+
+/** Days in the next two weeks on which this resource is booked, counted once even when bookings overlap. */
+function Allocation({ bookings }: { bookings: Booking[] }) {
+  let booked = 0;
+  for (let i = 0; i < WINDOW_DAYS; i++) {
+    const day = addDays(TODAY, i);
+    if (bookings.some((b) => b.start <= day && day <= b.end)) booked++;
+  }
+  return (
+    <div style={{ minWidth: 120 }}>
+      <ProgressBar ratio={booked / WINDOW_DAYS} label={`${booked}d`} tone={booked >= WINDOW_DAYS * 0.7 ? "risk" : undefined} />
+    </div>
+  );
+}
 
 export default function ResourcesPage() {
   const { db } = useStore();
@@ -41,9 +63,9 @@ export default function ResourcesPage() {
 
       <Tabs
         tabs={[
-          { id: "team", label: "Team members", count: team.length },
-          { id: "freelancers", label: "Freelancers", count: freelancers.length },
-          { id: "equipment", label: "Equipment", count: db.equipment.length },
+          { id: "team", label: <><Users size={15} strokeWidth={1.75} aria-hidden="true" /> Crew</>, count: team.length },
+          { id: "freelancers", label: <><UserRound size={15} strokeWidth={1.75} aria-hidden="true" /> Freelancers</>, count: freelancers.length },
+          { id: "equipment", label: <><Camera size={15} strokeWidth={1.75} aria-hidden="true" /> Equipment</>, count: db.equipment.length },
         ]}
         active={tab}
         onChange={setTab}
@@ -88,6 +110,7 @@ function PeopleTable({ people, showRate = false }: { people: Member[]; showRate?
             {showRate && <th className="right">Day rate</th>}
             <th>Assigned projects</th>
             <th>Today</th>
+            <th>Next 14 days</th>
             <th>Next booking</th>
           </tr>
         </thead>
@@ -98,7 +121,12 @@ function PeopleTable({ people, showRate = false }: { people: Member[]; showRate?
             const projects = db.projects.filter((p) => isActive(p) && p.team.some((t) => t.memberId === m.id));
             return (
               <tr key={m.id}>
-                <td><div className="cell-title">{m.name}</div><div className="cell-sub">{m.phone}</div></td>
+                <td>
+                  <div className="project-cell">
+                    <span className={`thumb avatar tint-${m.kind === "Freelancer" ? "violet" : "blue"}`} aria-hidden="true">{initials(m.name)}</span>
+                    <div><div className="cell-title nowrap">{m.name}</div><div className="cell-sub nowrap">{m.phone}</div></div>
+                  </div>
+                </td>
                 <td>{m.role}</td>
                 {showRate && <td className="right num">{m.dayRate !== null ? formatMoney(m.dayRate) : "—"}</td>}
                 <td>
@@ -111,6 +139,7 @@ function PeopleTable({ people, showRate = false }: { people: Member[]; showRate?
                   )}
                 </td>
                 <td>{today ? <Pill tone="amber">Booked · {project(today.projectId)?.client.name}</Pill> : <Pill tone="green">Available</Pill>}</td>
+                <td><Allocation bookings={own} /></td>
                 <td><BookingCell booking={nextBooking(own)} resourceId={m.id} /></td>
               </tr>
             );
@@ -128,7 +157,7 @@ function EquipmentTable() {
     <div className="table-wrap">
       <table>
         <thead>
-          <tr><th>Equipment</th><th>Category</th><th>Today</th><th>Next booking</th><th /></tr>
+          <tr><th>Equipment</th><th>Category</th><th>Today</th><th>Next 14 days</th><th>Next booking</th><th /></tr>
         </thead>
         <tbody>
           {db.equipment.map((q) => {
@@ -136,7 +165,12 @@ function EquipmentTable() {
             const today = bookingOn(own);
             return (
               <tr key={q.id}>
-                <td className="cell-title">{q.name}</td>
+                <td>
+                  <div className="project-cell">
+                    <span className="thumb tint-grey" style={{ width: 32, height: 32 }} aria-hidden="true"><KitIcon category={q.category} /></span>
+                    <span className="cell-title">{q.name}</span>
+                  </div>
+                </td>
                 <td>{q.category}</td>
                 <td>
                   {q.inMaintenance ? (
@@ -147,6 +181,7 @@ function EquipmentTable() {
                     <Pill tone="green">Available</Pill>
                   )}
                 </td>
+                <td><Allocation bookings={own} /></td>
                 <td><BookingCell booking={nextBooking(own)} resourceId={q.id} /></td>
                 <td className="right">
                   <button type="button" className="small" onClick={() => toggleMaintenance(q.id)}>

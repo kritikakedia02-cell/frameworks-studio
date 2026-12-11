@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { formatDate, TODAY } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { Clapperboard } from "lucide-react";
 import { Icon } from "./ui";
 
 const NAV = [
@@ -25,8 +26,11 @@ export function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <span className="brand-mark">FW</span>
-        <span className="brand-name">FrameWorks Studio</span>
+        <span className="brand-mark" aria-hidden="true"><Clapperboard size={17} strokeWidth={2} /></span>
+        <div>
+          <div className="brand-name">Creative Studio OS</div>
+          <div className="brand-workspace">FrameWorks Studio</div>
+        </div>
       </div>
       <nav aria-label="Main">
         <ul className="nav">

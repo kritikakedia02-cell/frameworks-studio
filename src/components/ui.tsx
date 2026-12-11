@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CalendarDays, FolderKanban, LayoutDashboard, ListChecks, Plus, Users, Wallet, type LucideIcon } from "lucide-react";
 import { daysBetween, formatDate, formatPercent, relativeDue, TODAY } from "@/lib/format";
 import type { Approval, DeliverableStatus, IsoDate, ProjectStatus } from "@/lib/types";
 
@@ -64,8 +65,8 @@ export function DueDate({ day, done = false }: { day: IsoDate; done?: boolean })
   const tone = done ? "" : diff < 0 ? "overdue" : diff <= 7 ? "soon" : "";
   return (
     <div>
-      <div className="num">{formatDate(day)}</div>
-      {!done && <div className={`cell-sub due ${tone}`}>{relativeDue(day)}</div>}
+      <div className="num nowrap">{formatDate(day)}</div>
+      {!done && <div className={`cell-sub due nowrap ${tone}`}>{relativeDue(day)}</div>}
     </div>
   );
 }
@@ -108,7 +109,7 @@ export function Tabs<T extends string>({
   active,
   onChange,
 }: {
-  tabs: { id: T; label: string; count?: number }[];
+  tabs: { id: T; label: React.ReactNode; count?: number }[];
   active: T;
   onChange: (id: T) => void;
 }) {
@@ -124,22 +125,20 @@ export function Tabs<T extends string>({
   );
 }
 
-const ICONS: Record<string, string> = {
-  overview: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
-  projects: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
-  deliverables: "M4 4h16v16H4zM8 12l3 3 5-6",
-  schedule: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
-  resources: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6",
-  financials: "M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
-  plus: "M12 5v14M5 12h14",
-};
+const ICONS = {
+  overview: LayoutDashboard,
+  projects: FolderKanban,
+  deliverables: ListChecks,
+  schedule: CalendarDays,
+  resources: Users,
+  financials: Wallet,
+  plus: Plus,
+} satisfies Record<string, LucideIcon>;
 
+/** Lucide outline icons, one stroke weight across the product. */
 export function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
-  );
+  const Glyph = ICONS[name];
+  return <Glyph size={size} strokeWidth={1.75} aria-hidden="true" />;
 }
 
 /** A destructive action that asks once, inline, before it runs. */

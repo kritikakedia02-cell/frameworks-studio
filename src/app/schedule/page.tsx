@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Camera, Flag } from "lucide-react";
 import { conflictsFor, covers, findConflicts } from "@/lib/calc";
 import { addDays, formatShortDate, parseDay, TODAY } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
@@ -141,12 +142,12 @@ export default function SchedulePage() {
                     title={`${b.title} · ${project(b.projectId)?.name} · ${b.memberIds.map((id) => member(id)?.name).join(", ")}`}
                     onClick={() => open(b)}
                   >
-                    {b.title}
+                    {b.kind === "Shoot" && <Camera size={11} strokeWidth={2.25} aria-hidden="true" />} {b.title}
                   </button>
                 ))}
                 {deadlines.map((p) => (
                   <Link key={p.id} href={`/projects/${p.id}`} className="event deadline" title={`${p.name} final deadline`}>
-                    Deadline: {p.client.name}
+                    <Flag size={11} strokeWidth={2.25} aria-hidden="true" /> Deadline: {p.client.name}
                   </Link>
                 ))}
                 {dues.map((d) => (
@@ -161,7 +162,7 @@ export default function SchedulePage() {
       </section>
 
       <div className="legend">
-        <span style={{ color: "var(--blue)" }}><i className="swatch" /> Shoot</span>
+        <span style={{ color: "var(--accent)" }}><i className="swatch" /> Shoot</span>
         <span style={{ color: "var(--violet)" }}><i className="swatch" /> Recce or review</span>
         <span style={{ color: "var(--green)" }}><i className="swatch" /> Edit or voice-over</span>
         <span style={{ color: "var(--red)" }}><i className="swatch" /> Project deadline</span>
@@ -187,7 +188,7 @@ export default function SchedulePage() {
                   <tr key={b.id} className="clickable" onClick={() => open(b)}>
                     <td className="num">{formatShortDate(b.start)}{b.end !== b.start && ` – ${formatShortDate(b.end)}`}</td>
                     <td>
-                      <div className="cell-title">{b.title}</div>
+                      <div className="cell-title">{b.kind === "Shoot" && <Camera size={13} strokeWidth={2} className="tone-lime" aria-hidden="true" />} {b.title}</div>
                       <div className="cell-sub">{b.kind}{b.location && ` · ${b.location}`}</div>
                     </td>
                     <td>{project(b.projectId)?.name}<div className="cell-sub">{project(b.projectId)?.client.name}</div></td>

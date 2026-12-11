@@ -8,6 +8,7 @@ import { formatDate, formatMoney, formatPercent } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
 import type { Project } from "@/lib/types";
 import { Kpi, PageHeader, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
+import { ProjectThumb } from "@/components/production";
 
 /** A category this many points above its share elsewhere is a likely cause of an overrun. */
 const NOTABLE_GAP_POINTS = 5;
@@ -160,8 +161,13 @@ export default function FinancialsPage() {
               {rows.map(({ p, f }) => (
                 <tr key={p.id} className="clickable" onClick={() => router.push(`/projects/${p.id}?tab=expenses`)}>
                   <td>
-                    <div className="cell-title">{p.name}</div>
-                    <div className="cell-sub">{p.client.name}</div>
+                    <div className="project-cell">
+                      <ProjectThumb project={p} size={28} />
+                      <div>
+                        <div className="cell-title">{p.name}</div>
+                        <div className="cell-sub">{p.client.name}</div>
+                      </div>
+                    </div>
                   </td>
                   <td>
                     <ProjectStatusPill status={p.status} />
