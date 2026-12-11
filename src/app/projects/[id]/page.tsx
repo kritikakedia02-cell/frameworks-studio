@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { projectFinancials, projectProgress } from "@/lib/calc";
+import { deliverableCounts, projectFinancials, projectProgress } from "@/lib/calc";
 import { formatDate, formatDateTime, formatMoney, formatPercent, formatShortDate } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
 import { Clapperboard, FileText, History, ListChecks, Users, Wallet } from "lucide-react";
 import { DeliverablesTable } from "@/components/deliverables-table";
-import { DeliverableThumb, ProjectThumb, StageTrack } from "@/components/production";
+import { DeliverableSummary, DeliverableThumb, ProjectThumb, StageTrack } from "@/components/production";
 import { ProductionTimeline } from "@/components/timeline";
 import { DueDate, Kpi, PageHeader, ProgressBar, ProjectStatusPill, Tabs } from "@/components/ui";
 import { AddDeliverable } from "./add-deliverable";
@@ -53,6 +53,7 @@ export default function ProjectWorkspace() {
   const expenses = db.expenses.filter((e) => e.projectId === project.id);
   const activity = db.activity.filter((a) => a.projectId === project.id);
   const progress = projectProgress(project.id, db.deliverables);
+  const counts = deliverableCounts(deliverables);
   const f = projectFinancials(project, db.expenses);
   const allDelivered = progress.total > 0 && progress.delivered === progress.total;
 
@@ -95,11 +96,11 @@ export default function ProjectWorkspace() {
         <div className="card kpi">
           <div className="kpi-label">Deliverable progress</div>
           <div className="kpi-value">{formatPercent(progress.ratio)}</div>
-          <div className="kpi-sub"><ProgressBar ratio={progress.ratio} label={`${progress.delivered}/${progress.total} delivered`} /></div>
+          <div className="kpi-sub"><DeliverableSummary ratio={progress.ratio} counts={counts} /></div>
         </div>
         <Kpi label="Contract value" value={formatMoney(f.contract)} sub={`Estimated budget ${formatMoney(f.estimated)}`} />
         <Kpi
-          label="Actual expenses"
+          label="Current expenses"
           value={formatMoney(f.actual)}
           tone={f.budgetUsed > 1 ? "negative" : undefined}
           sub={`${formatPercent(f.budgetUsed)} budget utilization · ${f.remainingBudget >= 0 ? `${formatMoney(f.remainingBudget)} left` : `${formatMoney(-f.remainingBudget)} over`}`}
@@ -190,7 +191,7 @@ export default function ProjectWorkspace() {
                   <dd>{project.status === "Delivered" ? formatMoney(f.recognized) : <span className="muted">₹0 until delivered</span>}</dd>
                   <dt>Estimated budget</dt>
                   <dd>{formatMoney(f.estimated)}</dd>
-                  <dt>Actual expenses</dt>
+                  <dt>Current expenses</dt>
                   <dd className={f.overrun > 0 ? "negative" : ""}>{formatMoney(f.actual)}{f.overrun > 0 && ` (over by ${formatMoney(f.overrun)})`}</dd>
                   <dt>Forecast expenses</dt>
                   <dd>{formatMoney(f.forecastExpenses)}</dd>

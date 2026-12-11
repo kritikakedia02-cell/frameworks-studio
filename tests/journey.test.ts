@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   attentionFor,
   compareBreakdown,
+  deliverableCounts,
   conflictsFor,
   projectsNeedingAttention,
   upcomingConflicts,
@@ -155,7 +156,7 @@ describe("financial consistency", () => {
     const db = newProject(seedDb());
     const rows = db.projects.map((p) => projectFinancials(p, db.expenses));
     const total = portfolioFinancials(db.projects, db.expenses);
-    for (const key of ["contract", "recognized", "estimated", "actual", "forecastExpenses", "overrun", "profit", "forecastProfit"] as const) {
+    for (const key of ["contract", "recognized", "estimated", "actual", "forecastExpenses", "overrun", "profit", "forecastProfit", "realizedProfit"] as const) {
       expect(total[key], key).toBe(rows.reduce((s, f) => s + f[key], 0));
     }
     expect(total.actual).toBe(db.expenses.reduce((s, e) => s + e.amount, 0));
@@ -177,6 +178,39 @@ describe("financial consistency", () => {
     const f = portfolioFinancials([], []);
     expect(f.margin).toBe(0);
     expect(f.budgetUsed).toBe(0);
+  });
+});
+
+describe("realized against forecast", () => {
+  it("counts only delivered projects as realized", () => {
+    const db = seedDb();
+    const total = portfolioFinancials(db.projects, db.expenses);
+    // Kalaa is the only delivered project: ₹4,20,000 − ₹3,05,000.
+    expect(formatMoney(total.recognized)).toBe("₹4,20,000");
+    expect(formatMoney(total.realizedProfit)).toBe("₹1,15,000");
+    expect(total.realizedMargin).toBeCloseTo(115000 / 420000);
+    expect(projectFinancials(db.projects.find((p) => p.id === URBAN_PLANT_ID)!, db.expenses).realizedProfit).toBe(0);
+  });
+});
+
+describe("dashboard counts reconcile with project records", () => {
+  it("the studio deliverable counts are the sum of each project's counts", () => {
+    const db = seedDb();
+    const perProject = db.projects.map((p) => deliverableCounts(db.deliverables.filter((d) => d.projectId === p.id)));
+    const all = deliverableCounts(db.deliverables);
+    for (const key of ["total", "delivered", "inProgress", "notStarted"] as const) {
+      expect(all[key], key).toBe(perProject.reduce((s, c) => s + c[key], 0));
+    }
+    expect(all.delivered + all.inProgress + all.notStarted).toBe(all.total);
+  });
+
+  it("puts every alert in Production, Delivery or Financial, and conflict alerts carry their clashes", () => {
+    const rows = projectsNeedingAttention(seedDb());
+    const nimbus = rows.find((r) => r.project.id === "p-nimbus")!.reasons;
+    expect(nimbus.map((r) => r.category)).toEqual(["Production", "Financial", "Delivery", "Delivery"]);
+    const conflict = nimbus.find((r) => r.category === "Production")!;
+    expect(conflict.conflicts!.map((c) => c.resourceId).sort()).toEqual(["e-fx6", "m-kabir"]);
+    expect(rows.find((r) => r.project.id === "p-kalaa")!.reasons[0].category).toBe("Financial");
   });
 });
 
@@ -231,6 +265,15 @@ describe("Urban Plant, the primary demo project", () => {
     const f = projectFinancials({ ...project, status: "Delivered" }, db.expenses);
     expect(formatMoney(f.recognized)).toBe("₹2,00,000");
     expect(formatMoney(f.forecastProfit)).toBe("₹80,000");
+  });
+
+  it("has one deliverable count: 1 delivered, 3 in progress, 1 not started", () => {
+    expect(deliverableCounts(db.deliverables.filter((d) => d.projectId === URBAN_PLANT_ID))).toEqual({
+      total: 5,
+      delivered: 1,
+      inProgress: 3,
+      notStarted: 1,
+    });
   });
 
   it("flags the budget at risk and the client changes, nothing else", () => {

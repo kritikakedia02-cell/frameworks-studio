@@ -36,6 +36,21 @@ export function progressOf(deliverables: Deliverable[]): Progress {
   return { ratio: weighted / total, delivered, total };
 }
 
+export interface DeliverableCounts {
+  total: number;
+  delivered: number;
+  /** In progress or in client review: work has started and is not delivered. */
+  inProgress: number;
+  notStarted: number;
+}
+
+/** The one deliverable count every screen shows, so the numbers always agree. */
+export function deliverableCounts(deliverables: Deliverable[]): DeliverableCounts {
+  const delivered = deliverables.filter((d) => d.status === "Delivered").length;
+  const notStarted = deliverables.filter((d) => d.status === "Not started").length;
+  return { total: deliverables.length, delivered, inProgress: deliverables.length - delivered - notStarted, notStarted };
+}
+
 export function projectProgress(projectId: string, deliverables: Deliverable[]): Progress {
   return progressOf(deliverables.filter((d) => d.projectId === projectId));
 }
@@ -67,7 +82,7 @@ export interface Financials {
   recognized: Paise;
   /** The estimated budget agreed at creation. */
   estimated: Paise;
-  /** Actual expenses: everything recorded so far. */
+  /** Current expenses: everything recorded so far. */
   actual: Paise;
   /** Forecast expenses at completion: delivered projects are final; open ones spend at least their estimate. */
   forecastExpenses: Paise;
@@ -75,9 +90,9 @@ export interface Financials {
   remainingBudget: Paise;
   /** Actual spend above the estimate. Zero when within budget. */
   overrun: Paise;
-  /** Actual expenses ÷ estimated budget. */
+  /** Current expenses ÷ estimated budget. */
   budgetUsed: number;
-  /** Current profit before overheads: contracted revenue − actual expenses. */
+  /** Current profit before overheads: contracted revenue − current expenses. */
   profit: Paise;
   /** Project margin: current profit ÷ contracted revenue. */
   margin: number;
@@ -85,6 +100,10 @@ export interface Financials {
   forecastProfit: Paise;
   /** Forecast profit ÷ contracted revenue. */
   forecastMargin: number;
+  /** Realized profit: recognized revenue − current expenses, on delivered projects only. */
+  realizedProfit: Paise;
+  /** Realized profit ÷ recognized revenue. */
+  realizedMargin: number;
 }
 
 function ratio(part: number, whole: number): number {
@@ -96,13 +115,14 @@ export function sumExpenses(expenses: Expense[]): Paise {
 }
 
 /** Fills in the ratios. The money fields must already be totals. */
-function withRatios(f: Omit<Financials, "budgetUsed" | "margin" | "forecastMargin" | "remainingBudget">): Financials {
+function withRatios(f: Omit<Financials, "budgetUsed" | "margin" | "forecastMargin" | "remainingBudget" | "realizedMargin">): Financials {
   return {
     ...f,
     remainingBudget: f.estimated - f.actual,
     budgetUsed: ratio(f.actual, f.estimated),
     margin: ratio(f.profit, f.contract),
     forecastMargin: ratio(f.forecastProfit, f.contract),
+    realizedMargin: ratio(f.realizedProfit, f.recognized),
   };
 }
 
@@ -119,6 +139,7 @@ export function projectFinancials(project: Project, expenses: Expense[]): Financ
     overrun: Math.max(0, actual - project.estimatedBudget),
     profit: project.contractValue - actual,
     forecastProfit: project.contractValue - forecastExpenses,
+    realizedProfit: delivered ? project.contractValue - actual : 0,
   });
 }
 
@@ -128,7 +149,7 @@ export function projectFinancials(project: Project, expenses: Expense[]): Financ
  */
 export function portfolioFinancials(projects: Project[], expenses: Expense[]): Financials {
   const rows = projects.map((p) => projectFinancials(p, expenses));
-  const sum = (key: "contract" | "recognized" | "estimated" | "actual" | "forecastExpenses" | "overrun" | "profit" | "forecastProfit") =>
+  const sum = (key: "contract" | "recognized" | "estimated" | "actual" | "forecastExpenses" | "overrun" | "profit" | "forecastProfit" | "realizedProfit") =>
     rows.reduce((total, f) => total + f[key], 0);
   return withRatios({
     contract: sum("contract"),
@@ -139,6 +160,7 @@ export function portfolioFinancials(projects: Project[], expenses: Expense[]): F
     overrun: sum("overrun"),
     profit: sum("profit"),
     forecastProfit: sum("forecastProfit"),
+    realizedProfit: sum("realizedProfit"),
   });
 }
 
@@ -259,9 +281,14 @@ export const BUDGET_RISK = 0.9;
 /** A deadline this close, with work still open, needs attention. */
 export const DEADLINE_RISK_DAYS = 7;
 
+export type AttentionCategory = "Production" | "Delivery" | "Financial";
+
 export interface AttentionReason {
   label: string;
   severity: "high" | "medium";
+  category: AttentionCategory;
+  /** For a resource conflict: the clashes it refers to, so the screen can link to each. */
+  conflicts?: Conflict[];
 }
 
 /** Why a project needs the owner today. Empty when it does not. High severity first. */
@@ -271,28 +298,28 @@ export function attentionFor(project: Project, db: Db, today: IsoDate = TODAY): 
   const own = db.deliverables.filter((d) => d.projectId === project.id);
   const open = project.status !== "Delivered";
 
-  if (isOverdue(project, today)) reasons.push({ label: "Past deadline", severity: "high" });
+  if (isOverdue(project, today)) reasons.push({ label: "Past deadline", severity: "high", category: "Delivery" });
   if (f.actual > f.estimated) {
-    reasons.push({ label: `Over budget by ${formatMoney(f.actual - f.estimated)}`, severity: "high" });
+    reasons.push({ label: `Over budget by ${formatMoney(f.actual - f.estimated)}`, severity: "high", category: "Financial" });
   } else if (open && f.budgetUsed >= BUDGET_RISK) {
-    reasons.push({ label: `${formatPercent(f.budgetUsed)} of budget used`, severity: "medium" });
+    reasons.push({ label: `${formatPercent(f.budgetUsed)} of budget used`, severity: "medium", category: "Financial" });
   }
 
   const late = own.filter((d) => isDeliverableOverdue(d, today)).length;
-  if (late > 0) reasons.push({ label: `${late} ${late === 1 ? "deliverable" : "deliverables"} overdue`, severity: "high" });
+  if (late > 0) reasons.push({ label: `${late} ${late === 1 ? "deliverable" : "deliverables"} overdue`, severity: "high", category: "Delivery" });
 
   const ownBookings = db.bookings.filter((b) => b.projectId === project.id);
   const clashes = upcomingConflicts(db.bookings, 14, today).filter((c) => ownBookings.some((b) => b.id === c.first.id || b.id === c.second.id));
-  if (clashes.length > 0) reasons.push({ label: `Resource conflict on ${formatShortDate(clashes[0].from)}`, severity: "high" });
+  if (clashes.length > 0) reasons.push({ label: `Resource conflict on ${formatShortDate(clashes[0].from)}`, severity: "high", category: "Production", conflicts: clashes });
 
   const daysLeft = daysBetween(today, project.deadline);
   const progress = progressOf(own);
   if (open && !isOverdue(project, today) && daysLeft <= DEADLINE_RISK_DAYS && progress.ratio < 1) {
-    reasons.push({ label: `Due in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}, ${formatPercent(progress.ratio)} done`, severity: "medium" });
+    reasons.push({ label: `Due in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}, ${formatPercent(progress.ratio)} done`, severity: "medium", category: "Delivery" });
   }
 
   const changes = own.filter((d) => d.approval === "Changes requested").length;
-  if (open && changes > 0) reasons.push({ label: `Client changes on ${changes} ${changes === 1 ? "deliverable" : "deliverables"}`, severity: "medium" });
+  if (open && changes > 0) reasons.push({ label: `Client changes on ${changes} ${changes === 1 ? "deliverable" : "deliverables"}`, severity: "medium", category: "Delivery" });
 
   return reasons.sort((a, b) => Number(b.severity === "high") - Number(a.severity === "high"));
 }

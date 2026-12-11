@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { isOverdue, projectFinancials, projectProgress } from "@/lib/calc";
+import { deliverableCounts, isOverdue, projectFinancials, projectProgress } from "@/lib/calc";
 import { addDays, formatMoney, formatPercent, TODAY } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
 import { DueDate, Icon, PageHeader, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
-import { ProjectThumb } from "@/components/production";
+import { DeliverableSummary, ProjectThumb } from "@/components/production";
 
 type DeadlineFilter = "all" | "30" | "overdue";
 
@@ -119,7 +119,7 @@ export default function ProjectsPage() {
                     <td>{p.client.name}</td>
                     <td><ProjectStatusPill status={p.status} /></td>
                     <td><DueDate day={p.deadline} done={p.status === "Delivered"} /></td>
-                    <td><ProgressBar ratio={prog.ratio} label={`${prog.delivered}/${prog.total}`} /></td>
+                    <td><DeliverableSummary ratio={prog.ratio} counts={deliverableCounts(db.deliverables.filter((d) => d.projectId === p.id))} compact /></td>
                     <td className="right num">{formatMoney(p.contractValue)}</td>
                     <td>
                       <ProgressBar ratio={f.budgetUsed} tone={f.overrun > 0 ? "over" : undefined} />
@@ -139,7 +139,7 @@ export default function ProjectsPage() {
         </div>
       </section>
       <p className="muted small">
-        Project margin = (contract value − actual expenses) ÷ contract value, before overheads. Open projects will spend more, so see{" "}
+        Project margin = (contract value − current expenses) ÷ contract value, before overheads. Open projects will spend more, so see{" "}
         <Link href="/financials">Financials</Link> for the forecast.
       </p>
     </div>

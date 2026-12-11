@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { isDeliverableOverdue } from "@/lib/calc";
+import { deliverableCounts, isDeliverableOverdue, progressOf } from "@/lib/calc";
+import { formatPercent } from "@/lib/format";
+import { CountsLine } from "@/components/production";
 import { useStore } from "@/lib/store";
 import { APPROVALS, DELIVERABLE_STATUSES, type Approval, type DeliverableStatus } from "@/lib/types";
 import { DeliverablesTable } from "@/components/deliverables-table";
@@ -25,6 +27,10 @@ export default function DeliverablesPage() {
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
   const open = db.deliverables.filter((d) => d.status !== "Delivered");
+  // Counts for the chosen project ignore the other filters, so they match the workspace and dashboard.
+  const scoped = db.deliverables.filter((d) => projectId === "all" || d.projectId === projectId);
+  const scopeCounts = deliverableCounts(scoped);
+  const scopeName = projectId === "all" ? "All projects" : (db.projects.find((p) => p.id === projectId)?.name ?? "Project");
 
   return (
     <div className="page">
@@ -64,6 +70,11 @@ export default function DeliverablesPage() {
         <span className="spacer" />
         <span className="muted small">{rows.length} shown</span>
       </div>
+
+      <p className="small" aria-live="polite">
+        <strong>{scopeName}:</strong> {scopeCounts.total} deliverables · <CountsLine counts={scopeCounts} /> ·{" "}
+        <span className="muted">{formatPercent(progressOf(scoped).ratio)} progress, weighted by stage. Counts include rows the filters hide.</span>
+      </p>
 
       <section className="card">
         <DeliverablesTable deliverables={rows} showProject emptyText="No deliverables match these filters. Change a filter to see more." />

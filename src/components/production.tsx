@@ -18,7 +18,9 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import type { DeliverableCounts } from "@/lib/calc";
 import type { Deliverable, Project } from "@/lib/types";
+import { ProgressBar } from "./ui";
 
 /*
  * Production visuals. Everything here is derived from existing data: there are no media files,
@@ -127,4 +129,30 @@ const KIT: Record<string, LucideIcon> = {
 export function KitIcon({ category, size = 16 }: { category: string; size?: number }) {
   const Glyph = KIT[category] ?? Wrench;
   return <Glyph size={size} strokeWidth={1.75} aria-hidden="true" />;
+}
+
+/* ---------- Deliverable counts ---------- */
+
+/**
+ * The one way a project's deliverables are summarised. The bar is weighted progress;
+ * the counts are whole deliverables, so "delivered" never means "partly done".
+ */
+export function DeliverableSummary({ counts, ratio, compact = false }: { counts: DeliverableCounts; ratio: number; compact?: boolean }) {
+  return (
+    <div style={{ minWidth: 150 }}>
+      <ProgressBar ratio={ratio} label={`${counts.delivered}/${counts.total} delivered`} />
+      <div className="cell-sub nowrap">
+        {compact ? `${counts.inProgress} in progress · ${counts.notStarted} not started` : <CountsLine counts={counts} />}
+      </div>
+    </div>
+  );
+}
+
+export function CountsLine({ counts }: { counts: DeliverableCounts }) {
+  return (
+    <>
+      <span className="tone-green">{counts.delivered} delivered</span> · <span className="tone-blue">{counts.inProgress} in progress</span> ·{" "}
+      <span className="muted">{counts.notStarted} not started</span>
+    </>
+  );
 }

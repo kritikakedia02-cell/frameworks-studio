@@ -97,16 +97,17 @@ export default function FinancialsPage() {
           sub={`${delivered} delivered ${delivered === 1 ? "project" : "projects"}`}
         />
         <Kpi
-          label="Actual expenses"
+          label="Current expenses"
           value={formatMoney(totals.actual)}
           tone={totals.budgetUsed > 1 ? "negative" : undefined}
           sub={`${formatPercent(totals.budgetUsed)} of ${formatMoney(totals.estimated)} estimated`}
         />
         <Kpi label="Forecast expenses" value={formatMoney(totals.forecastExpenses)} sub="Expected total at completion" />
         <Kpi
-          label="Current profit before overheads"
-          value={formatMoney(totals.profit)}
-          sub={`${formatPercent(totals.margin)} project margin`}
+          label="Realized profit"
+          value={formatMoney(totals.realizedProfit)}
+          tone={totals.realizedProfit < 0 ? "negative" : undefined}
+          sub={`${formatPercent(totals.realizedMargin)} margin on recognized revenue`}
         />
         <Kpi
           label="Forecast project profit"
@@ -123,18 +124,20 @@ export default function FinancialsPage() {
           <dd>The signed contract value. It is owed, not yet earned.</dd>
           <dt>Recognized revenue</dt>
           <dd>Contract value of delivered projects only. The prototype has no invoices, so delivery is when revenue counts as earned.</dd>
-          <dt>Actual expenses</dt>
-          <dd>Every expense recorded against a project so far.</dd>
+          <dt>Current expenses</dt>
+          <dd>Every expense recorded against a project so far: actual spend to date.</dd>
           <dt>Forecast expenses</dt>
-          <dd>Delivered projects: actual expenses, which are final. Open projects: the estimated budget, or actual expenses if they are already higher.</dd>
+          <dd>Delivered projects: current expenses, which are final. Open projects: the estimated budget, or current expenses if they are already higher.</dd>
           <dt>Current profit before overheads</dt>
-          <dd>Contracted revenue − actual expenses. It excludes studio rent, salaries and other overheads. On open projects it falls as the remaining budget is spent.</dd>
+          <dd>Contracted revenue − current expenses. It excludes studio rent, salaries and other overheads. On open projects it falls as the remaining budget is spent.</dd>
+          <dt>Realized profit</dt>
+          <dd>Recognized revenue − current expenses, on delivered projects only. This is profit the studio has earned, before overheads.</dd>
           <dt>Forecast project profit</dt>
           <dd>Contracted revenue − forecast expenses. Use it for any project whose revenue is not yet recognized.</dd>
           <dt>Project margin</dt>
           <dd>Profit ÷ contracted revenue. Totals add up the profit and the revenue first, then divide, so a large contract counts for more than a small one.</dd>
           <dt>Budget utilization</dt>
-          <dd>Actual expenses ÷ estimated budget. Above 100% means over budget.</dd>
+          <dd>Current expenses ÷ estimated budget. Above 100% means over budget.</dd>
         </dl>
       </details>
 
@@ -151,9 +154,9 @@ export default function FinancialsPage() {
                 <th>Status</th>
                 <th className="right">Contract value</th>
                 <th className="right">Estimated budget</th>
-                <th className="right">Actual expenses</th>
+                <th className="right">Current expenses</th>
                 <th>Budget utilization</th>
-                <th className="right">Current profit</th>
+                <th className="right" title="Contract value − current expenses, before overheads">Current profit</th>
                 <th className="right">Forecast profit</th>
               </tr>
             </thead>

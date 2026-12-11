@@ -37,7 +37,7 @@ export function ScheduleTab({ project, bookings }: { project: Project; bookings:
               {sorted.map((b) => {
                 const clashes = conflictsFor(b, db.bookings);
                 return (
-                  <tr key={b.id}>
+                  <tr key={b.id} id={`booking-${b.id}`}>
                     <td className="num">
                       {formatShortDate(b.start)}
                       {b.end !== b.start && ` – ${formatShortDate(b.end)}`}

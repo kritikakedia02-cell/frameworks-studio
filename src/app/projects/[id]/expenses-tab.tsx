@@ -100,7 +100,7 @@ export function ExpensesTab({ project, expenses }: { project: Project; expenses:
             <dl className="details num">
               <dt>Contracted revenue</dt><dd>{formatMoney(f.contract)}</dd>
               <dt>Estimated budget</dt><dd>{formatMoney(f.estimated)}</dd>
-              <dt>Actual expenses</dt><dd>{formatMoney(f.actual)}</dd>
+              <dt>Current expenses</dt><dd>{formatMoney(f.actual)}</dd>
               <dt>{f.remainingBudget >= 0 ? "Budget left" : "Over budget"}</dt>
               <dd className={f.remainingBudget < 0 ? "negative" : ""}>{formatMoney(Math.abs(f.remainingBudget))}</dd>
               <dt>Forecast expenses</dt><dd>{formatMoney(f.forecastExpenses)}</dd>

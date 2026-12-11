@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Camera, UserRound, Users } from "lucide-react";
 import { KitIcon } from "@/components/production";
 import { bookingOn, bookingsForEquipment, bookingsForMember, conflictsFor, isActive, nextBooking, upcomingConflicts } from "@/lib/calc";
@@ -32,9 +33,25 @@ function Allocation({ bookings }: { bookings: Booking[] }) {
   );
 }
 
+/** A link such as /resources?resource=m-kabir opens the right tab and highlights that row. */
 export default function ResourcesPage() {
+  return (
+    <Suspense>
+      <Resources />
+    </Suspense>
+  );
+}
+
+function Resources() {
   const { db } = useStore();
-  const [tab, setTab] = useState<TabId>("team");
+  const focus = useSearchParams().get("resource");
+  const focused = db.members.find((m) => m.id === focus);
+  const [tab, setTab] = useState<TabId>(
+    focused ? (focused.kind === "Freelancer" ? "freelancers" : "team") : db.equipment.some((q) => q.id === focus) ? "equipment" : "team",
+  );
+  useEffect(() => {
+    if (focus) document.getElementById(`resource-${focus}`)?.scrollIntoView({ block: "center" });
+  }, [focus, tab]);
 
   const team = db.members.filter((m) => m.kind === "Team");
   const freelancers = db.members.filter((m) => m.kind === "Freelancer");
@@ -72,9 +89,9 @@ export default function ResourcesPage() {
       />
 
       <section className="card">
-        {tab === "team" && <PeopleTable people={team} />}
-        {tab === "freelancers" && <PeopleTable people={freelancers} showRate />}
-        {tab === "equipment" && <EquipmentTable />}
+        {tab === "team" && <PeopleTable people={team} focus={focus} />}
+        {tab === "freelancers" && <PeopleTable people={freelancers} showRate focus={focus} />}
+        {tab === "equipment" && <EquipmentTable focus={focus} />}
       </section>
     </div>
   );
@@ -97,7 +114,7 @@ function BookingCell({ booking, resourceId }: { booking: Booking | undefined; re
   );
 }
 
-function PeopleTable({ people, showRate = false }: { people: Member[]; showRate?: boolean }) {
+function PeopleTable({ people, showRate = false, focus }: { people: Member[]; showRate?: boolean; focus: string | null }) {
   const { db } = useStore();
   const { project } = useLookups();
   return (
@@ -120,7 +137,7 @@ function PeopleTable({ people, showRate = false }: { people: Member[]; showRate?
             const today = bookingOn(own);
             const projects = db.projects.filter((p) => isActive(p) && p.team.some((t) => t.memberId === m.id));
             return (
-              <tr key={m.id}>
+              <tr key={m.id} id={`resource-${m.id}`} className={focus === m.id ? "focus" : undefined}>
                 <td>
                   <div className="project-cell">
                     <span className={`thumb avatar tint-${m.kind === "Freelancer" ? "violet" : "blue"}`} aria-hidden="true">{initials(m.name)}</span>
@@ -150,7 +167,7 @@ function PeopleTable({ people, showRate = false }: { people: Member[]; showRate?
   );
 }
 
-function EquipmentTable() {
+function EquipmentTable({ focus }: { focus: string | null }) {
   const { db, toggleMaintenance } = useStore();
   const { project } = useLookups();
   return (
@@ -164,7 +181,7 @@ function EquipmentTable() {
             const own = bookingsForEquipment(q.id, db.bookings);
             const today = bookingOn(own);
             return (
-              <tr key={q.id}>
+              <tr key={q.id} id={`resource-${q.id}`} className={focus === q.id ? "focus" : undefined}>
                 <td>
                   <div className="project-cell">
                     <span className="thumb tint-grey" style={{ width: 32, height: 32 }} aria-hidden="true"><KitIcon category={q.category} /></span>
