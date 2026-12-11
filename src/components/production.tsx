@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { DeliverableCounts } from "@/lib/calc";
+import { daysBetween, relativeDue, TODAY } from "@/lib/format";
 import type { Deliverable, Project } from "@/lib/types";
 import { ProgressBar } from "./ui";
 
@@ -141,7 +142,8 @@ export function DeliverableSummary({ counts, ratio, compact = false }: { counts:
   return (
     <div style={{ minWidth: 150 }}>
       <ProgressBar ratio={ratio} label={`${counts.delivered}/${counts.total} delivered`} />
-      <div className="cell-sub nowrap">
+      {/* One line in table cells; free to wrap in narrow tiles. */}
+      <div className={`cell-sub ${compact ? "nowrap" : ""}`}>
         {compact ? `${counts.inProgress} in progress · ${counts.notStarted} not started` : <CountsLine counts={counts} />}
       </div>
     </div>
@@ -154,5 +156,45 @@ export function CountsLine({ counts }: { counts: DeliverableCounts }) {
       <span className="tone-green">{counts.delivered} delivered</span> · <span className="tone-blue">{counts.inProgress} in progress</span> ·{" "}
       <span className="muted">{counts.notStarted} not started</span>
     </>
+  );
+}
+
+/* ---------- Countdown ---------- */
+
+/** Production countdown: D-4 before the due date, D-DAY on it, D+2 when overdue. */
+export function countdown(day: string, done = false): { label: string; tone: "red" | "amber" | "grey" | "green" } {
+  if (done) return { label: "DONE", tone: "green" };
+  const diff = daysBetween(TODAY, day);
+  if (diff < 0) return { label: `D+${-diff}`, tone: "red" };
+  if (diff === 0) return { label: "D-DAY", tone: "amber" };
+  return { label: `D-${diff}`, tone: diff <= 7 ? "amber" : "grey" };
+}
+
+export function Countdown({ day, done = false }: { day: string; done?: boolean }) {
+  const cd = countdown(day, done);
+  return (
+    <span className={`countdown tone-${cd.tone}`} title={done ? "Delivered" : relativeDue(day)}>
+      {cd.label}
+    </span>
+  );
+}
+
+/* ---------- Project stage rail ---------- */
+
+const RAIL = ["Planning", "Pre-production", "Production", "Post-production", "Delivered"] as const;
+
+/** Where a production is in its life, read from the project status. "On hold" is shown, not placed. */
+export function StageRail({ status }: { status: Project["status"] }) {
+  const at = RAIL.indexOf(status as (typeof RAIL)[number]);
+  return (
+    <ol className="stage-rail" aria-label={`Production stage: ${status}`}>
+      {RAIL.map((stage, i) => (
+        <li key={stage} className={i < at ? "past" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>
+          <span className="rail-dot" aria-hidden="true" />
+          <span className="rail-label">{stage}</span>
+        </li>
+      ))}
+      {status === "On hold" && <li className="on-hold">On hold</li>}
+    </ol>
   );
 }

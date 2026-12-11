@@ -9,7 +9,7 @@ import { addDays, formatShortDate, parseDay, TODAY } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
 import type { Booking, BookingKind, IsoDate } from "@/lib/types";
 import { BookingForm } from "@/components/booking-form";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, StatusStrip } from "@/components/ui";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTH = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -60,14 +60,27 @@ export default function SchedulePage() {
     .filter((b) => b.start.slice(0, 7) <= month && b.end.slice(0, 7) >= month)
     .sort((a, b) => a.start.localeCompare(b.start));
 
+  const shootDays = days.filter((d) => d.slice(0, 7) === month && monthBookings.some((b) => b.kind === "Shoot" && covers(b, d))).length;
   const open = (b: Booking) => router.push(`/projects/${b.projectId}?tab=schedule`);
 
   return (
     <div className="page">
       <PageHeader
+        eyebrow={<>Shoot calendar · {MONTH.format(parseDay(`${month}-01`))} · {monthBookings.filter((b) => b.kind === "Shoot").length} shoots</>}
         title="Schedule"
         subtitle="Shoots, edits, deadlines and who is booked where."
         actions={!adding && <button type="button" className="primary" onClick={() => setAdding(true)}>New booking</button>}
+      />
+
+      <StatusStrip
+        label="This month"
+        cells={[
+          { label: "Shoots", value: monthBookings.filter((b) => b.kind === "Shoot").length, sub: "this month", tone: "lime" },
+          { label: "Shoot days", value: shootDays, sub: "on set" },
+          { label: "Crew booked", value: new Set(monthBookings.flatMap((b) => b.memberIds)).size, sub: "people" },
+          { label: "Kit booked", value: new Set(monthBookings.flatMap((b) => b.equipmentIds)).size, sub: "items" },
+          { label: "Conflicts", value: conflicts.length, sub: "double bookings", tone: conflicts.length > 0 ? "red" : "green" },
+        ]}
       />
 
       {conflicts.length > 0 && (

@@ -8,7 +8,7 @@ import { useLookups, useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
 import { Clapperboard, FileText, History, ListChecks, Users, Wallet } from "lucide-react";
 import { DeliverablesTable } from "@/components/deliverables-table";
-import { DeliverableSummary, DeliverableThumb, ProjectThumb, StageTrack } from "@/components/production";
+import { Countdown, DeliverableSummary, DeliverableThumb, ProjectThumb, StageRail, StageTrack } from "@/components/production";
 import { ProductionTimeline } from "@/components/timeline";
 import { DueDate, Kpi, PageHeader, ProgressBar, ProjectStatusPill, Tabs } from "@/components/ui";
 import { AddDeliverable } from "./add-deliverable";
@@ -60,18 +60,21 @@ export default function ProjectWorkspace() {
   return (
     <div className="page">
       <PageHeader
-        breadcrumb={<><Link href="/projects">Projects</Link> / {project.code}</>}
+        breadcrumb={<><Link href="/projects">Projects</Link> / <span className="code">{project.code}</span></>}
+        eyebrow={<>{project.type} · {project.client.name}</>}
         title={<span className="project-cell"><ProjectThumb project={project} size={40} />{project.name}</span>}
-        subtitle={<>{project.client.name} · {project.type} · {formatDate(project.startDate)} to {formatDate(project.deadline)}</>}
+        subtitle={<>{formatDate(project.startDate)} to {formatDate(project.deadline)}</>}
         actions={
           <>
-            <ProjectStatusPill status={project.status} />
+            <Countdown day={project.deadline} done={project.status === "Delivered"} />
             <select aria-label="Project status" value={project.status} onChange={(e) => setProjectStatus(project.id, e.target.value as ProjectStatus)}>
               {PROJECT_STATUSES.map((s) => <option key={s}>{s}</option>)}
             </select>
           </>
         }
       />
+
+      <StageRail status={project.status} />
 
       {justCreated && (
         <div className="banner success">

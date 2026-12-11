@@ -150,6 +150,7 @@ export default function NewProjectPage() {
     <div className="page">
       <PageHeader
         breadcrumb={<><Link href="/projects">Projects</Link> / New project</>}
+        eyebrow="New production"
         title="New project"
         subtitle="Set up the client, the scope, the money and the deliverables."
         actions={

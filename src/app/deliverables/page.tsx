@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { deliverableCounts, isDeliverableOverdue, progressOf } from "@/lib/calc";
-import { formatPercent } from "@/lib/format";
+import { addDays, formatPercent, TODAY } from "@/lib/format";
 import { CountsLine } from "@/components/production";
 import { useStore } from "@/lib/store";
 import { APPROVALS, DELIVERABLE_STATUSES, type Approval, type DeliverableStatus } from "@/lib/types";
 import { DeliverablesTable } from "@/components/deliverables-table";
-import { Kpi, PageHeader } from "@/components/ui";
+import { PageHeader, StatusStrip } from "@/components/ui";
 
 export default function DeliverablesPage() {
   const { db } = useStore();
@@ -34,18 +34,28 @@ export default function DeliverablesPage() {
 
   return (
     <div className="page">
-      <PageHeader title="Deliverables" subtitle="Every video and asset owed to clients, across all projects." />
+      <PageHeader
+        eyebrow={<>Delivery board · {db.deliverables.length} deliverables · {new Set(db.deliverables.map((d) => d.projectId)).size} productions</>}
+        title="Deliverables"
+        subtitle="Every video and asset owed to clients, from first cut to client sign-off."
+      />
 
-      <section className="kpis">
-        <Kpi label="Open deliverables" value={String(open.length)} sub={`${db.deliverables.length - open.length} delivered`} />
-        <Kpi label="Awaiting client approval" value={String(db.deliverables.filter((d) => d.approval === "Pending").length)} />
-        <Kpi label="Changes requested" value={String(db.deliverables.filter((d) => d.approval === "Changes requested").length)} />
-        <Kpi
-          label="Overdue"
-          value={String(open.filter((d) => isDeliverableOverdue(d)).length)}
-          tone={open.some((d) => isDeliverableOverdue(d)) ? "negative" : undefined}
-        />
-      </section>
+      <StatusStrip
+        label="Delivery status"
+        cells={[
+          { label: "Open", value: open.length, sub: `${db.deliverables.length - open.length} delivered` },
+          { label: "In production", value: open.filter((d) => d.status === "In progress").length, sub: "being made" },
+          { label: "Awaiting client", value: db.deliverables.filter((d) => d.approval === "Pending").length, sub: "for approval", tone: "amber" },
+          { label: "Revisions", value: db.deliverables.filter((d) => d.approval === "Changes requested").length, sub: "changes requested", tone: "amber" },
+          { label: "Due · 7 days", value: open.filter((d) => d.dueDate >= TODAY && d.dueDate <= addDays(TODAY, 7)).length, sub: "deliverables" },
+          {
+            label: "Overdue",
+            value: open.filter((d) => isDeliverableOverdue(d)).length,
+            sub: "past due date",
+            tone: open.some((d) => isDeliverableOverdue(d)) ? "red" : "green",
+          },
+        ]}
+      />
 
       <div className="toolbar">
         <input type="search" aria-label="Search deliverables" placeholder="Search deliverables" value={query} onChange={(e) => setQuery(e.target.value)} />

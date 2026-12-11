@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLookups, useStore } from "@/lib/store";
 import { DELIVERABLE_STATUSES, type Deliverable, type DeliverableStatus } from "@/lib/types";
 import { ApprovalPill, DueDate, Pill } from "./ui";
-import { DeliverableThumb, StageTrack } from "./production";
+import { Countdown, DeliverableThumb, StageTrack } from "./production";
 
 /** One table for deliverables, used in the project workspace and across all projects. */
 export function DeliverablesTable({
@@ -71,7 +71,12 @@ export function DeliverablesTable({
                     ))}
                   </select>
                 </td>
-                <td><DueDate day={d.dueDate} done={d.status === "Delivered"} /></td>
+                <td>
+                  <div className="due-inline">
+                    <DueDate day={d.dueDate} done={d.status === "Delivered"} relative={false} />
+                    <Countdown day={d.dueDate} done={d.status === "Delivered"} />
+                  </div>
+                </td>
                 <td>
                   <StageTrack d={d} />
                   <select

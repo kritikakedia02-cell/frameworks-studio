@@ -18,10 +18,10 @@ import {
   upcomingConflicts,
   type Conflict,
 } from "@/lib/calc";
-import { addDays, daysBetween, formatDate, formatMoney, formatPercent, formatShortDate, parseDay, relativeDue, TODAY } from "@/lib/format";
+import { addDays, formatDate, formatMoney, formatPercent, formatShortDate, parseDay, TODAY } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
-import { DueDate, Icon, Kpi, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
-import { DeliverableSummary, DeliverableThumb, KitIcon, ProjectCell, ProjectThumb, StageTrack } from "@/components/production";
+import { DueDate, Icon, Kpi, PageHeader, Pill, ProgressBar, ProjectStatusPill, SectionHead, StatusStrip } from "@/components/ui";
+import { Countdown, DeliverableSummary, DeliverableThumb, KitIcon, ProjectCell, ProjectThumb, StageTrack } from "@/components/production";
 
 const HORIZON_DAYS = 14;
 
@@ -65,18 +65,6 @@ function AlertLinks({ projectId, reason }: { projectId: string; reason: Reason }
   );
 }
 
-/** A numbered section head, like a reel or scene number on a slate. */
-function SectionTitle({ id, num, title, sub }: { id: string; num: string; title: string; sub?: string }) {
-  return (
-    <div className="section-head">
-      <span className="section-num" aria-hidden="true">{num}</span>
-      <h2 id={id}>{title}</h2>
-      {sub && <span className="muted small">{sub}</span>}
-      <span className="section-rule" aria-hidden="true" />
-    </div>
-  );
-}
-
 const WEEKDAY = new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: "UTC" });
 const MONTH = new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: "UTC" });
 
@@ -84,13 +72,7 @@ function initials(name = ""): string {
   return name.split(" ").map((part) => part[0]).slice(0, 2).join("");
 }
 
-/** Production countdown: D-4 before the due date, D-DAY on it, D+2 when overdue. */
-function countdown(day: string): { label: string; tone: string } {
-  const diff = daysBetween(TODAY, day);
-  if (diff < 0) return { label: `D+${-diff}`, tone: "red" };
-  if (diff === 0) return { label: "D-DAY", tone: "amber" };
-  return { label: `D-${diff}`, tone: diff <= 3 ? "amber" : "grey" };
-}
+
 
 export default function OverviewPage() {
   const { db } = useStore();
@@ -140,58 +122,35 @@ export default function OverviewPage() {
 
   return (
     <div className="page">
-      <header className="hero">
-        <div>
-          <div className="eyebrow">
-            FrameWorks Studio · {WEEKDAY.format(parseDay(TODAY))} {formatDate(TODAY)} · {active.length} active productions
-          </div>
-          <h1 className="hero-title">Studio Overview</h1>
-          <p className="muted">Your studio at a glance. Projects, people, production and profitability.</p>
-        </div>
-        <div className="toolbar">
-          <Link href="/schedule" className="button"><CalendarRange size={16} strokeWidth={1.75} aria-hidden="true" /> Schedule</Link>
-          <Link href="/projects/new" className="button primary">
-            <Icon name="plus" size={16} /> New project
-          </Link>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={<>FrameWorks Studio · {WEEKDAY.format(parseDay(TODAY))} {formatDate(TODAY)} · {active.length} active productions</>}
+        title="Studio Overview"
+        subtitle="Your studio at a glance. Projects, people, production and profitability."
+        actions={
+          <>
+            <Link href="/schedule" className="button"><CalendarRange size={16} strokeWidth={1.75} aria-hidden="true" /> Schedule</Link>
+            <Link href="/projects/new" className="button primary">
+              <Icon name="plus" size={16} /> New project
+            </Link>
+          </>
+        }
+      />
 
-      <section className="status-strip" aria-label="Today in the studio">
-        <a href="#shoots" className="status-cell">
-          <span className="eyebrow">On set today</span>
-          <strong className={shootsToday > 0 ? "tone-lime" : ""}>{shootsToday}</strong>
-          <span className="muted small">{shootsToday === 1 ? "shoot" : "shoots"}</span>
-        </a>
-        <a href="#shoots" className="status-cell">
-          <span className="eyebrow">Shoots · 7 days</span>
-          <strong>{shootsThisWeek}</strong>
-          <span className="muted small">scheduled</span>
-        </a>
-        <a href="#deliverables-due" className="status-cell">
-          <span className="eyebrow">In production</span>
-          <strong>{inWork}</strong>
-          <span className="muted small">deliverables</span>
-        </a>
-        <a href="#deliverables-due" className="status-cell">
-          <span className="eyebrow">Awaiting client</span>
-          <strong className={awaitingApproval > 0 ? "tone-amber" : ""}>{awaitingApproval}</strong>
-          <span className="muted small">for approval</span>
-        </a>
-        <a href="#deliverables-due" className="status-cell">
-          <span className="eyebrow">Due · 7 days</span>
-          <strong className={dueThisWeek > 0 ? "tone-amber" : ""}>{dueThisWeek}</strong>
-          <span className="muted small">deliverables</span>
-        </a>
-        <a href="#conflicts" className="status-cell">
-          <span className="eyebrow">Conflicts</span>
-          <strong className={conflicts.length > 0 ? "tone-red" : "tone-green"}>{conflicts.length}</strong>
-          <span className="muted small">double bookings</span>
-        </a>
-      </section>
+      <StatusStrip
+        label="Today in the studio"
+        cells={[
+          { label: "On set today", value: shootsToday, sub: shootsToday === 1 ? "shoot" : "shoots", tone: shootsToday > 0 ? "lime" : undefined, href: "#shoots" },
+          { label: "Shoots · 7 days", value: shootsThisWeek, sub: "scheduled", href: "#shoots" },
+          { label: "In production", value: inWork, sub: "deliverables", href: "#deliverables-due" },
+          { label: "Awaiting client", value: awaitingApproval, sub: "for approval", tone: awaitingApproval > 0 ? "amber" : undefined, href: "#deliverables-due" },
+          { label: "Due · 7 days", value: dueThisWeek, sub: "deliverables", tone: dueThisWeek > 0 ? "amber" : undefined, href: "#deliverables-due" },
+          { label: "Conflicts", value: conflicts.length, sub: "double bookings", tone: conflicts.length > 0 ? "red" : "green", href: "#conflicts" },
+        ]}
+      />
 
       {/* ---------- 1. Production at a glance ---------- */}
       <section className="section-block" aria-labelledby="production">
-        <SectionTitle id="production" num="01" title="Production at a glance" sub={`${active.length} active projects`} />
+        <SectionHead id="production" num="01" title="Production at a glance" sub={`${active.length} active projects`} />
 
         <div className="grid-3">
           <section className="card control-centre">
@@ -263,7 +222,6 @@ export default function OverviewPage() {
             ) : (
               <ul className="list deliverable-list">
                 {upcoming.map((d) => {
-                  const cd = countdown(d.dueDate);
                   return (
                     <li key={d.id}>
                       <div className="project-cell" style={{ minWidth: 0 }}>
@@ -275,7 +233,7 @@ export default function OverviewPage() {
                         </div>
                       </div>
                       <div className="due-block">
-                        <span className={`countdown tone-${cd.tone}`} title={relativeDue(d.dueDate)}>{cd.label}</span>
+                        <Countdown day={d.dueDate} />
                         <span className={`cell-sub nowrap ${isDeliverableOverdue(d) ? "negative" : ""}`}>{formatShortDate(d.dueDate)}</span>
                       </div>
                     </li>
@@ -411,7 +369,7 @@ export default function OverviewPage() {
 
       {/* ---------- 2. Studio operations ---------- */}
       <section className="section-block" aria-labelledby="operations">
-        <SectionTitle id="operations" num="02" title="Studio operations" sub="Crew, equipment and scheduling" />
+        <SectionHead id="operations" num="02" title="Studio operations" sub="Crew, equipment and scheduling" />
         <div className="grid-2">
           <section className="card">
             <div className="card-header">
@@ -509,7 +467,7 @@ export default function OverviewPage() {
 
       {/* ---------- 3. Business performance ---------- */}
       <section className="section-block" aria-labelledby="business">
-        <SectionTitle id="business" num="03" title="Business performance" sub="Realized against forecast" />
+        <SectionHead id="business" num="03" title="Business performance" sub="Realized against forecast" />
         <div className="kpi-groups">
           <div>
             <h3 className="kpi-group-title">Realized <span className="muted small">· {deliveredCount} delivered {deliveredCount === 1 ? "project" : "projects"}</span></h3>

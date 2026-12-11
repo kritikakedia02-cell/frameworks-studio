@@ -9,7 +9,7 @@ import { bookingOn, bookingsForEquipment, bookingsForMember, conflictsFor, isAct
 import { addDays, formatMoney, formatShortDate, TODAY } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
 import type { Booking, Member } from "@/lib/types";
-import { Kpi, PageHeader, Pill, ProgressBar, Tabs } from "@/components/ui";
+import { PageHeader, Pill, ProgressBar, StatusStrip, Tabs } from "@/components/ui";
 
 type TabId = "team" | "freelancers" | "equipment";
 
@@ -60,19 +60,28 @@ function Resources() {
 
   return (
     <div className="page">
-      <PageHeader title="Resources & Team" subtitle="Who and what is available, and where each is assigned." />
+      <PageHeader
+        eyebrow={<>Crew and kit · {db.members.length} people · {db.equipment.length} items</>}
+        title="Resources & Team"
+        subtitle="Who and what is free today, and where each is booked."
+      />
 
-      <section className="kpis">
-        <Kpi label="Team available today" value={`${team.filter((m) => !busyToday(m)).length} of ${team.length}`} />
-        <Kpi label="Freelancers available today" value={`${freelancers.filter((m) => !busyToday(m)).length} of ${freelancers.length}`} />
-        <Kpi label="Equipment available today" value={`${kitFree.length} of ${db.equipment.length}`} sub={`${db.equipment.filter((q) => q.inMaintenance).length} in maintenance`} />
-        <Kpi
-          label="Upcoming conflicts"
-          value={String(upcomingConflicts(db.bookings, 14).length)}
-          tone={upcomingConflicts(db.bookings, 14).length > 0 ? "negative" : undefined}
-          sub="Double bookings in the next 14 days"
-        />
-      </section>
+      <StatusStrip
+        label="Availability today"
+        cells={[
+          { label: "Crew free", value: `${team.filter((m) => !busyToday(m)).length}/${team.length}`, sub: "today" },
+          { label: "Freelancers free", value: `${freelancers.filter((m) => !busyToday(m)).length}/${freelancers.length}`, sub: "today" },
+          { label: "Kit free", value: `${kitFree.length}/${db.equipment.length}`, sub: "today" },
+          { label: "Maintenance", value: db.equipment.filter((q) => q.inMaintenance).length, sub: "items out", tone: db.equipment.some((q) => q.inMaintenance) ? "amber" : undefined },
+          {
+            label: "Conflicts",
+            value: upcomingConflicts(db.bookings, 14).length,
+            sub: "double bookings, next 14 days",
+            tone: upcomingConflicts(db.bookings, 14).length > 0 ? "red" : "green",
+            href: "/schedule",
+          },
+        ]}
+      />
 
       <p className="muted small">
         &quot;Today&quot; shows who is free right now. &quot;Next booking&quot; looks ahead and marks any double booking in red.

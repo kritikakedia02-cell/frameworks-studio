@@ -54,6 +54,7 @@ export default function FinancialsPage() {
   return (
     <div className="page">
       <PageHeader
+        eyebrow={<>Studio ledger · {scope === "all" ? "All projects" : scope === "active" ? "Active projects" : scope === "over" ? "Over-budget projects" : (db.projects.find((p) => p.id === scope)?.name ?? "")} · {projects.length} {projects.length === 1 ? "production" : "productions"}</>}
         title="Financials"
         subtitle="Contract value against spend, and what each project earns before overheads."
         actions={
@@ -109,12 +110,14 @@ export default function FinancialsPage() {
           tone={totals.realizedProfit < 0 ? "negative" : undefined}
           sub={`${formatPercent(totals.realizedMargin)} margin on recognized revenue`}
         />
-        <Kpi
-          label="Forecast project profit"
-          value={formatMoney(totals.forecastProfit)}
-          tone={totals.forecastProfit < 0 ? "negative" : "positive"}
-          sub={`${formatPercent(totals.forecastMargin)} forecast margin`}
-        />
+        <div className="kpi-feature">
+          <Kpi
+            label="Forecast project profit"
+            value={formatMoney(totals.forecastProfit)}
+            tone={totals.forecastProfit < 0 ? "negative" : undefined}
+            sub={`${formatPercent(totals.forecastMargin)} forecast margin`}
+          />
+        </div>
       </section>
 
       <details className="card definitions">
@@ -151,7 +154,7 @@ export default function FinancialsPage() {
             <thead>
               <tr>
                 <th>Project</th>
-                <th>Status</th>
+                <th>Stage</th>
                 <th className="right">Contract value</th>
                 <th className="right">Estimated budget</th>
                 <th className="right">Current expenses</th>

@@ -8,7 +8,7 @@ import { addDays, formatMoney, formatPercent, TODAY } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
 import { DueDate, Icon, PageHeader, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
-import { DeliverableSummary, ProjectThumb } from "@/components/production";
+import { Countdown, DeliverableSummary, ProjectThumb } from "@/components/production";
 
 type DeadlineFilter = "all" | "30" | "overdue";
 
@@ -38,8 +38,9 @@ export default function ProjectsPage() {
   return (
     <div className="page">
       <PageHeader
+        eyebrow={<>Productions · {db.projects.filter((p) => p.status !== "Delivered" && p.status !== "On hold").length} active · {db.projects.filter((p) => p.status === "Delivered").length} delivered · {db.projects.filter((p) => isOverdue(p)).length} overdue</>}
         title="Projects"
-        subtitle={`${db.projects.length} client projects`}
+        subtitle={`${db.projects.length} client productions, from brief to delivery.`}
         actions={
           <Link href="/projects/new" className="button primary">
             <Icon name="plus" size={16} /> New project
@@ -90,8 +91,7 @@ export default function ProjectsPage() {
             <thead>
               <tr>
                 <th>Project</th>
-                <th>Client</th>
-                <th>Status</th>
+                <th>Stage</th>
                 <th>Deadline</th>
                 <th>Deliverables</th>
                 <th className="right">Contract value</th>
@@ -112,13 +112,17 @@ export default function ProjectsPage() {
                           <Link href={`/projects/${p.id}`} className="cell-title" onClick={(e) => e.stopPropagation()}>
                             {p.name}
                           </Link>
-                          <div className="cell-sub">{p.code} · {p.type}</div>
+                          <div className="cell-sub"><span className="code">{p.code}</span> · {p.client.name} · {p.type}</div>
                         </div>
                       </div>
                     </td>
-                    <td>{p.client.name}</td>
                     <td><ProjectStatusPill status={p.status} /></td>
-                    <td><DueDate day={p.deadline} done={p.status === "Delivered"} /></td>
+                    <td>
+                      <div className="due-inline">
+                        <DueDate day={p.deadline} done={p.status === "Delivered"} relative={false} />
+                        <Countdown day={p.deadline} done={p.status === "Delivered"} />
+                      </div>
+                    </td>
                     <td><DeliverableSummary ratio={prog.ratio} counts={deliverableCounts(db.deliverables.filter((d) => d.projectId === p.id))} compact /></td>
                     <td className="right num">{formatMoney(p.contractValue)}</td>
                     <td>

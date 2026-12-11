@@ -60,13 +60,14 @@ export function ProgressBar({ ratio, label, tone }: { ratio: number; label?: str
 }
 
 /** A date with a plain-language hint. Red when overdue, amber inside a week. */
-export function DueDate({ day, done = false }: { day: IsoDate; done?: boolean }) {
+/** `relative={false}` drops the "In 9 days" line where a countdown chip already shows it. */
+export function DueDate({ day, done = false, relative = true }: { day: IsoDate; done?: boolean; relative?: boolean }) {
   const diff = daysBetween(TODAY, day);
   const tone = done ? "" : diff < 0 ? "overdue" : diff <= 7 ? "soon" : "";
   return (
     <div>
       <div className="num nowrap">{formatDate(day)}</div>
-      {!done && <div className={`cell-sub due nowrap ${tone}`}>{relativeDue(day)}</div>}
+      {!done && relative && <div className={`cell-sub due nowrap ${tone}`}>{relativeDue(day)}</div>}
     </div>
   );
 }
@@ -81,26 +82,73 @@ export function Kpi({ label, value, sub, tone }: { label: string; value: string;
   );
 }
 
+/** Every screen's header: a slate-style dateline, a confident title, and the screen's actions. */
 export function PageHeader({
   title,
   subtitle,
   breadcrumb,
+  eyebrow,
   actions,
 }: {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   breadcrumb?: React.ReactNode;
+  /** A short monospaced dateline above the title, e.g. "FW-106 · Social content". */
+  eyebrow?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
   return (
     <header className="page-header">
       <div>
         {breadcrumb && <div className="breadcrumb">{breadcrumb}</div>}
-        <h1>{title}</h1>
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+        <h1 className="page-title">{title}</h1>
         {subtitle && <p className="muted">{subtitle}</p>}
       </div>
       {actions && <div className="toolbar">{actions}</div>}
     </header>
+  );
+}
+
+export interface StatusCell {
+  label: string;
+  value: React.ReactNode;
+  sub?: React.ReactNode;
+  tone?: "lime" | "amber" | "red" | "green";
+  href?: string;
+}
+
+/** The control-room counter row. Each cell can jump to the part of the screen it counts. */
+export function StatusStrip({ cells, label }: { cells: StatusCell[]; label: string }) {
+  return (
+    <section className="status-strip" aria-label={label} style={{ "--cells": cells.length } as React.CSSProperties}>
+      {cells.map((c) => {
+        const body = (
+          <>
+            <span className="eyebrow">{c.label}</span>
+            <strong className={c.tone ? `tone-${c.tone}` : undefined}>{c.value}</strong>
+            {c.sub && <span className="muted small">{c.sub}</span>}
+          </>
+        );
+        return c.href ? (
+          <a key={c.label} href={c.href} className="status-cell">{body}</a>
+        ) : (
+          <div key={c.label} className="status-cell">{body}</div>
+        );
+      })}
+    </section>
+  );
+}
+
+/** A numbered section head, like a reel or scene number on a slate. */
+export function SectionHead({ id, num, title, sub }: { id: string; num: string; title: string; sub?: React.ReactNode }) {
+  return (
+    <div className="section-head">
+      <span className="section-num" aria-hidden="true">{num}</span>
+      <h2 id={id}>{title}</h2>
+      {sub && <span className="muted small">{sub}</span>}
+      <span className="section-rule" aria-hidden="true" />
+    </div>
   );
 }
 
