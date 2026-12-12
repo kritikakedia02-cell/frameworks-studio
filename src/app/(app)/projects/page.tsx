@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deliverableCounts, isOverdue, projectFinancials, projectProgress } from "@/lib/calc";
 import { addDays, formatMoney, formatPercent, TODAY } from "@/lib/format";
+import { can } from "@/lib/roles";
 import { useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
 import { DueDate, Icon, PageHeader, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
@@ -14,7 +15,8 @@ import { CARD, CELL_TITLE, CODE, EMPTY, PAGE, ROW_LINK, SUB, TABLE, THEAD, TOOLB
 type DeadlineFilter = "all" | "30" | "overdue";
 
 export default function ProjectsPage() {
-  const { db } = useStore();
+  const { db, viewer } = useStore();
+  const showProfit = can(viewer.role, "seeProfit");
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<ProjectStatus | "all" | "active">("all");
@@ -97,7 +99,7 @@ export default function ProjectsPage() {
                 <th>Deliverables</th>
                 <th className="text-right">Contract value</th>
                 <th>Budget utilization</th>
-                <th className="text-right" title="Current profit before overheads ÷ contract value">Project margin</th>
+                {showProfit && <th className="text-right" title="Current profit before overheads ÷ contract value">Project margin</th>}
               </tr>
             </thead>
             <tbody>
@@ -130,7 +132,7 @@ export default function ProjectsPage() {
                       <ProgressBar ratio={f.budgetUsed} tone={f.overrun > 0 ? "over" : undefined} />
                       {f.overrun > 0 && <Pill tone="red">Over budget by {formatMoney(f.overrun)}</Pill>}
                     </td>
-                    <td className={`text-right tabular-nums ${f.profit < 0 ? "text-error" : ""}`}>{formatPercent(f.margin)}</td>
+                    {showProfit && <td className={`text-right tabular-nums ${f.profit < 0 ? "text-error" : ""}`}>{formatPercent(f.margin)}</td>}
                   </tr>
                 );
               })}
@@ -143,10 +145,10 @@ export default function ProjectsPage() {
           )}
         </div>
       </section>
-      <p className={SUB}>
+      {showProfit && <p className={SUB}>
         Project margin = (contract value − current expenses) ÷ contract value, before overheads. Open projects will spend more, so see{" "}
         <Link href="/financials" className="link">Financials</Link> for the forecast.
-      </p>
+      </p>}
     </div>
   );
 }

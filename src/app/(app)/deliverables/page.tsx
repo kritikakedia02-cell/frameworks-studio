@@ -5,13 +5,16 @@ import { deliverableCounts, isDeliverableOverdue, progressOf } from "@/lib/calc"
 import { addDays, formatPercent, TODAY } from "@/lib/format";
 import { CountsLine } from "@/components/production";
 import { CARD, PAGE, SUB, TOOLBAR } from "@/components/ds";
+import { visibleDeliverables } from "@/lib/roles";
 import { useStore } from "@/lib/store";
 import { APPROVALS, DELIVERABLE_STATUSES, type Approval, type DeliverableStatus } from "@/lib/types";
 import { DeliverablesTable } from "@/components/deliverables-table";
 import { PageHeader, StatusStrip } from "@/components/ui";
 
 export default function DeliverablesPage() {
-  const { db } = useStore();
+  const { db, viewer } = useStore();
+  // Crew see their own deliverables only.
+  const all = visibleDeliverables(db.deliverables, viewer);
   const [projectId, setProjectId] = useState("all");
   const [status, setStatus] = useState<DeliverableStatus | "all" | "open">("open");
   const [approval, setApproval] = useState<Approval | "all">("all");
@@ -19,7 +22,7 @@ export default function DeliverablesPage() {
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
-  const rows = db.deliverables
+  const rows = all
     .filter((d) => projectId === "all" || d.projectId === projectId)
     .filter((d) => (status === "all" ? true : status === "open" ? d.status !== "Delivered" : d.status === status))
     .filter((d) => approval === "all" || d.approval === approval)
@@ -27,16 +30,16 @@ export default function DeliverablesPage() {
     .filter((d) => !q || d.name.toLowerCase().includes(q))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
-  const open = db.deliverables.filter((d) => d.status !== "Delivered");
+  const open = all.filter((d) => d.status !== "Delivered");
   // Counts for the chosen project ignore the other filters, so they match the workspace and dashboard.
-  const scoped = db.deliverables.filter((d) => projectId === "all" || d.projectId === projectId);
+  const scoped = all.filter((d) => projectId === "all" || d.projectId === projectId);
   const scopeCounts = deliverableCounts(scoped);
   const scopeName = projectId === "all" ? "All projects" : (db.projects.find((p) => p.id === projectId)?.name ?? "Project");
 
   return (
     <div className={PAGE}>
       <PageHeader
-        eyebrow={<>Delivery board · {db.deliverables.length} deliverables · {new Set(db.deliverables.map((d) => d.projectId)).size} productions</>}
+        eyebrow={<>Delivery board · {all.length} deliverables · {new Set(all.map((d) => d.projectId)).size} productions</>}
         title="Deliverables"
         subtitle="Every video and asset owed to clients, from first cut to client sign-off."
       />
@@ -44,10 +47,10 @@ export default function DeliverablesPage() {
       <StatusStrip
         label="Delivery status"
         cells={[
-          { label: "Open", value: open.length, sub: `${db.deliverables.length - open.length} delivered` },
+          { label: "Open", value: open.length, sub: `${all.length - open.length} delivered` },
           { label: "In production", value: open.filter((d) => d.status === "In progress").length, sub: "being made" },
-          { label: "Awaiting client", value: db.deliverables.filter((d) => d.approval === "Pending").length, sub: "for approval", tone: "amber" },
-          { label: "Revisions", value: db.deliverables.filter((d) => d.approval === "Changes requested").length, sub: "changes requested", tone: "amber" },
+          { label: "Awaiting client", value: all.filter((d) => d.approval === "Pending").length, sub: "for approval", tone: "amber" },
+          { label: "Revisions", value: all.filter((d) => d.approval === "Changes requested").length, sub: "changes requested", tone: "amber" },
           { label: "Due · 7 days", value: open.filter((d) => d.dueDate >= TODAY && d.dueDate <= addDays(TODAY, 7)).length, sub: "deliverables" },
           {
             label: "Overdue",

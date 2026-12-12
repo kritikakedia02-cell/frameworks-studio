@@ -8,6 +8,7 @@ import { KitIcon } from "@/components/production";
 import { CARD, PAGE, SUB, TABLE, THEAD } from "@/components/ds";
 import { bookingOn, bookingsForEquipment, bookingsForMember, conflictsFor, isActive, nextBooking, upcomingConflicts } from "@/lib/calc";
 import { addDays, formatMoney, formatShortDate, TODAY } from "@/lib/format";
+import { can } from "@/lib/roles";
 import { useLookups, useStore } from "@/lib/store";
 import type { Booking, Member } from "@/lib/types";
 import { PageHeader, Pill, ProgressBar, StatusStrip, Tabs } from "@/components/ui";
@@ -44,7 +45,7 @@ export default function ResourcesPage() {
 }
 
 function Resources() {
-  const { db } = useStore();
+  const { db, viewer } = useStore();
   const focus = useSearchParams().get("resource");
   const focused = db.members.find((m) => m.id === focus);
   const [tab, setTab] = useState<TabId>(
@@ -100,7 +101,7 @@ function Resources() {
 
       <section className={CARD}>
         {tab === "team" && <PeopleTable people={team} focus={focus} />}
-        {tab === "freelancers" && <PeopleTable people={freelancers} showRate focus={focus} />}
+        {tab === "freelancers" && <PeopleTable people={freelancers} showRate={can(viewer.role, "seeDayRates")} focus={focus} />}
         {tab === "equipment" && <EquipmentTable focus={focus} />}
       </section>
     </div>

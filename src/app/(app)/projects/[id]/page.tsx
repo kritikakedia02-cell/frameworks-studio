@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { deliverableCounts, projectFinancials, projectProgress } from "@/lib/calc";
 import { formatDate, formatDateTime, formatMoney, formatPercent, formatShortDate } from "@/lib/format";
+import { can } from "@/lib/roles";
 import { useLookups, useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type Activity, type ProjectStatus } from "@/lib/types";
 import { Clapperboard, FileText, History, ListChecks, Users, Wallet } from "lucide-react";
@@ -25,7 +26,8 @@ function tabFrom(value: string | null): TabId {
 
 export default function ProjectWorkspace() {
   const { id } = useParams<{ id: string }>();
-  const { db, setProjectStatus } = useStore();
+  const { db, viewer, setProjectStatus } = useStore();
+  const showProfit = can(viewer.role, "seeProfit");
   const { member } = useLookups();
   const router = useRouter();
   // The tab lives in the URL, so other screens can link straight to it.
@@ -108,12 +110,14 @@ export default function ProjectWorkspace() {
           tone={f.budgetUsed > 1 ? "negative" : undefined}
           sub={`${formatPercent(f.budgetUsed)} budget utilization · ${f.remainingBudget >= 0 ? `${formatMoney(f.remainingBudget)} left` : `${formatMoney(-f.remainingBudget)} over`}`}
         />
-        <Kpi
-          label="Current profit before overheads"
-          value={formatMoney(f.profit)}
-          tone={f.profit < 0 ? "negative" : "positive"}
-          sub={`${formatPercent(f.margin)} project margin · forecast ${formatMoney(f.forecastProfit)} (${formatPercent(f.forecastMargin)})`}
-        />
+        {showProfit && (
+          <Kpi
+            label="Current profit before overheads"
+            value={formatMoney(f.profit)}
+            tone={f.profit < 0 ? "negative" : "positive"}
+            sub={`${formatPercent(f.margin)} project margin · forecast ${formatMoney(f.forecastProfit)} (${formatPercent(f.forecastMargin)})`}
+          />
+        )}
       </section>
 
       <Tabs
@@ -190,20 +194,24 @@ export default function ProjectWorkspace() {
                 <dl className="grid grid-cols-1 gap-x-5 gap-y-2 sm:grid-cols-[max-content_1fr] [&>dt]:text-base-content/60 tabular-nums">
                   <dt>Contracted revenue</dt>
                   <dd>{formatMoney(f.contract)}</dd>
-                  <dt>Recognized revenue</dt>
-                  <dd>{project.status === "Delivered" ? formatMoney(f.recognized) : <span className="text-base-content/60">₹0 until delivered</span>}</dd>
+                  {showProfit && <dt>Recognized revenue</dt>}
+                  {showProfit && <dd>{project.status === "Delivered" ? formatMoney(f.recognized) : <span className="text-base-content/60">₹0 until delivered</span>}</dd>}
                   <dt>Estimated budget</dt>
                   <dd>{formatMoney(f.estimated)}</dd>
                   <dt>Current expenses</dt>
                   <dd className={f.overrun > 0 ? "negative" : ""}>{formatMoney(f.actual)}{f.overrun > 0 && ` (over by ${formatMoney(f.overrun)})`}</dd>
                   <dt>Forecast expenses</dt>
                   <dd>{formatMoney(f.forecastExpenses)}</dd>
-                  <dt>Current profit before overheads</dt>
-                  <dd className={f.profit < 0 ? "negative" : "positive"}><strong>{formatMoney(f.profit)} ({formatPercent(f.margin)} margin)</strong></dd>
-                  <dt>{project.status === "Delivered" ? "Final project profit" : "Forecast project profit"}</dt>
-                  <dd>{formatMoney(f.forecastProfit)} ({formatPercent(f.forecastMargin)})</dd>
+                  {showProfit && (
+                    <>
+                      <dt>Current profit before overheads</dt>
+                      <dd className={f.profit < 0 ? "negative" : "positive"}><strong>{formatMoney(f.profit)} ({formatPercent(f.margin)} margin)</strong></dd>
+                      <dt>{project.status === "Delivered" ? "Final project profit" : "Forecast project profit"}</dt>
+                      <dd>{formatMoney(f.forecastProfit)} ({formatPercent(f.forecastMargin)})</dd>
+                    </>
+                  )}
                 </dl>
-                <p className="mt-2 text-xs text-base-content/60">Margin = profit ÷ contracted revenue.</p>
+                {showProfit && <p className="mt-2 text-xs text-base-content/60">Margin = profit ÷ contracted revenue.</p>}
                 <h3 className="mb-1 mt-4 text-[13px] font-semibold">Budget utilization</h3>
                 <ProgressBar ratio={f.budgetUsed} tone={f.budgetUsed > 1 ? "over" : undefined} />
               </div>

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Camera, Flag } from "lucide-react";
 import { conflictsFor, covers, findConflicts } from "@/lib/calc";
 import { addDays, formatShortDate, parseDay, TODAY } from "@/lib/format";
+import { can, visibleBookings, visibleDeliverables } from "@/lib/roles";
 import { useLookups, useStore } from "@/lib/store";
 import type { Booking, BookingKind, IsoDate } from "@/lib/types";
 import { BookingForm } from "@/components/booking-form";
@@ -45,8 +46,11 @@ function monthGrid(month: string): IsoDate[] {
 }
 
 export default function SchedulePage() {
-  const { db } = useStore();
+  const { db, viewer } = useStore();
   const { project, member, equipment } = useLookups();
+  // Crew see only the bookings they are on and their own deadlines, and cannot book or open projects.
+  const allBookings = visibleBookings(db.bookings, viewer);
+  const canBook = can(viewer.role, "book");
   const router = useRouter();
   const [month, setMonth] = useState(TODAY.slice(0, 7));
   const [projectId, setProjectId] = useState("all");
@@ -54,19 +58,21 @@ export default function SchedulePage() {
   const [showDeadlines, setShowDeadlines] = useState(true);
   const [adding, setAdding] = useState(false);
 
-  const bookings = db.bookings.filter(
+  const bookings = allBookings.filter(
     (b) =>
       (projectId === "all" || b.projectId === projectId) &&
       (resource === "all" || b.memberIds.includes(resource) || b.equipmentIds.includes(resource)),
   );
-  const conflicts = findConflicts(db.bookings).filter((c) => c.to >= TODAY);
+  const conflicts = findConflicts(allBookings).filter((c) => c.to >= TODAY);
   const days = monthGrid(month);
   const monthBookings = bookings
     .filter((b) => b.start.slice(0, 7) <= month && b.end.slice(0, 7) >= month)
     .sort((a, b) => a.start.localeCompare(b.start));
 
   const shootDays = days.filter((d) => d.slice(0, 7) === month && monthBookings.some((b) => b.kind === "Shoot" && covers(b, d))).length;
-  const open = (b: Booking) => router.push(`/projects/${b.projectId}?tab=schedule`);
+  const open = (b: Booking) => {
+    if (canBook) router.push(`/projects/${b.projectId}?tab=schedule`);
+  };
 
   return (
     <div className={PAGE}>
@@ -74,7 +80,7 @@ export default function SchedulePage() {
         eyebrow={<>Shoot calendar · {MONTH.format(parseDay(`${month}-01`))} · {monthBookings.filter((b) => b.kind === "Shoot").length} shoots</>}
         title="Schedule"
         subtitle="Shoots, edits, deadlines and who is booked where."
-        actions={!adding && <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>New booking</button>}
+        actions={canBook && !adding && <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>New booking</button>}
       />
 
       <StatusStrip
@@ -149,7 +155,7 @@ export default function SchedulePage() {
               ? db.projects.filter((p) => p.deadline === day && (projectId === "all" || p.id === projectId))
               : [];
             const dues = showDeadlines
-              ? db.deliverables.filter((d) => d.dueDate === day && d.status !== "Delivered" && (projectId === "all" || d.projectId === projectId))
+              ? visibleDeliverables(db.deliverables, viewer).filter((d) => d.dueDate === day && d.status !== "Delivered" && (projectId === "all" || d.projectId === projectId))
               : [];
             return (
               <div
@@ -163,7 +169,7 @@ export default function SchedulePage() {
                   <button
                     key={b.id}
                     type="button"
-                    className={`${EVENT} ${KIND_CLASS[b.kind]} ${conflictsFor(b, db.bookings).some((c) => c.from <= day && day <= c.to) ? CONFLICT : ""}`}
+                    className={`${EVENT} ${KIND_CLASS[b.kind]} ${conflictsFor(b, allBookings).some((c) => c.from <= day && day <= c.to) ? CONFLICT : ""}`}
                     title={`${b.title} · ${project(b.projectId)?.name} · ${b.memberIds.map((id) => member(id)?.name).join(", ")}`}
                     onClick={() => open(b)}
                   >

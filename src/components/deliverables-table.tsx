@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { DeliverableStep } from "@/lib/reducer";
+import { can } from "@/lib/roles";
 import { useLookups, useStore } from "@/lib/store";
 import { isWorkStatus, WORK_STATUSES, type Deliverable, type DeliverableStatus } from "@/lib/types";
 import { ApprovalPill, DueDate, Pill } from "./ui";
@@ -18,7 +19,9 @@ export function DeliverablesTable({
   showProject?: boolean;
   emptyText?: string;
 }) {
-  const { db, updateDeliverable, deliverableStep } = useStore();
+  const { db, viewer, updateDeliverable, deliverableStep } = useStore();
+  // Crew work on their own deliverables; assigning owners, opening projects and client steps stay with producers.
+  const manage = can(viewer.role, "clientSteps");
   const { project } = useLookups();
 
   if (deliverables.length === 0) {
@@ -52,11 +55,13 @@ export function DeliverablesTable({
                     <DeliverableThumb d={d} />
                     <div className="min-w-0">
                       <div className="font-semibold">{d.name}</div>
-                      {showProject && p && (
+                      {showProject && p && (manage ? (
                         <Link href={`/projects/${p.id}`} className={`${SUB} link-hover`}>
                           {p.name} · {p.client.name}
                         </Link>
-                      )}
+                      ) : (
+                        <div className={SUB}>{p.name} · {p.client.name}</div>
+                      ))}
                     </div>
                   </div>
                 </td>
@@ -65,6 +70,7 @@ export function DeliverablesTable({
                     className="select select-xs w-40"
                     aria-label={`Owner of ${d.name}`}
                     value={d.ownerId ?? ""}
+                    disabled={!manage}
                     onChange={(e) => updateDeliverable(d.id, { ownerId: e.target.value || null })}
                   >
                     <option value="">Unassigned</option>
@@ -100,7 +106,7 @@ export function DeliverablesTable({
                   {d.revisions > 0 ? <Pill tone="amber">{d.revisions} {d.revisions === 1 ? "round" : "rounds"}</Pill> : <span className="text-base-content/50">0</span>}
                 </td>
                 <td>
-                  <NextStep d={d} onStep={(step) => deliverableStep(d.id, step)} />
+                  <NextStep d={d} manage={manage} onStep={(step) => deliverableStep(d.id, step)} />
                 </td>
               </tr>
             );
@@ -111,8 +117,10 @@ export function DeliverablesTable({
   );
 }
 
-function NextStep({ d, onStep }: { d: Deliverable; onStep: (step: DeliverableStep) => void }) {
+function NextStep({ d, manage, onStep }: { d: Deliverable; manage: boolean; onStep: (step: DeliverableStep) => void }) {
   if (d.status === "Delivered") return <span className={SUB}>Done</span>;
+  if (!manage && d.status === "Approved") return <span className={SUB}>Approved, ready to deliver</span>;
+  if (!manage && d.approval === "Pending") return <span className={SUB}>Waiting for the client</span>;
   if (d.status === "Approved") {
     return (
       <button type="button" className="btn btn-success btn-soft btn-xs whitespace-nowrap" onClick={() => onStep("deliver")}>
