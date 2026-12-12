@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { bookingOn, bookingsForMember } from "@/lib/calc";
 import { formatMoney, formatShortDate } from "@/lib/format";
+import { can } from "@/lib/roles";
 import { useLookups, useStore } from "@/lib/store";
 import type { Booking, Project } from "@/lib/types";
 import { ConfirmButton, Pill } from "@/components/ui";
 
 export function TeamTab({ project, bookings, onSchedule }: { project: Project; bookings: Booking[]; onSchedule: () => void }) {
-  const { db, assignMember, unassignMember } = useStore();
+  const { db, viewer, assignMember, unassignMember } = useStore();
   const { member, equipment, project: projectById } = useLookups();
   const available = db.members.filter((m) => !project.team.some((t) => t.memberId === m.id));
   const [memberId, setMemberId] = useState(available[0]?.id ?? "");
@@ -71,7 +72,7 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
                     <tr key={t.memberId}>
                       <td><div className="font-semibold">{m.name}</div><div className="text-xs text-base-content/60">{m.phone}</div></td>
                       <td>{t.role}</td>
-                      <td>{m.kind}{m.dayRate !== null && <div className="text-xs text-base-content/60">{formatMoney(m.dayRate)}/day</div>}</td>
+                      <td>{m.kind}{m.dayRate !== null && can(viewer.role, "seeDayRates") && <div className="text-xs text-base-content/60">{formatMoney(m.dayRate)}/day</div>}</td>
                       <td>
                         {today ? (
                           <Pill tone="amber">On {projectById(today.projectId)?.name}</Pill>

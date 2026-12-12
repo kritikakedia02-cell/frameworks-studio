@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { parseDay, TODAY } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
+import { canOpen } from "@/lib/roles";
 import { PERSONAS } from "@/lib/seed";
 import { BrandMark } from "./brand";
 import { Icon } from "./ui";
@@ -49,7 +50,9 @@ const ACTIVE =
  */
 export function Sidebar() {
   const pathname = usePathname();
-  const { db } = useStore();
+  const { db, viewer } = useStore();
+  // Each role sees only the screens it may open (lib/roles.ts).
+  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((item) => canOpen(viewer.role, item.href)) })).filter((g) => g.items.length > 0);
   const today = db.bookings.filter((b) => b.start <= TODAY && TODAY <= b.end);
   const shootsToday = today.filter((b) => b.kind === "Shoot").length;
   const crewToday = new Set(today.flatMap((b) => b.memberIds)).size;
@@ -68,7 +71,7 @@ export function Sidebar() {
 
       <nav aria-label="Main" className="lg:w-full">
         <ul className="menu menu-horizontal menu-sm gap-0.5 p-0 lg:menu-vertical lg:menu-md lg:w-full lg:gap-1">
-          {NAV_GROUPS.map((group) => (
+          {groups.map((group) => (
             <li key={group.label} className="contents lg:block">
               <h2 className="menu-title hidden pb-2 pt-4 font-mono text-[10.5px] font-normal uppercase tracking-widest text-base-content/35 lg:block">
                 {group.label}
