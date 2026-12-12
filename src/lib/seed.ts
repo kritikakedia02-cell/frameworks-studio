@@ -1,4 +1,4 @@
-import type { Booking, Db, Deliverable, Equipment, Expense, Member, Project } from "./types";
+import type { Actor, Booking, Db, Deliverable, Equipment, Expense, Member, Project } from "./types";
 
 /** Rupees to paise, for readable seed values. */
 const r = (rupees: number) => rupees * 100;
@@ -28,6 +28,13 @@ const equipment: Equipment[] = [
 
 /** The primary demo project. Its figures are fixed: ₹2,00,000 contract, ₹1,20,000 spent, ₹80,000 profit, 40% margin. */
 export const URBAN_PLANT_ID = "p-urban";
+
+/** The demo's "Viewing as" choices: one real team member per role. */
+export const PERSONAS: readonly Actor[] = [
+  { memberId: "m-aarav", role: "Owner" },
+  { memberId: "m-riya", role: "Producer" },
+  { memberId: "m-neha", role: "Crew" },
+];
 
 const projects: Project[] = [
   {
@@ -246,6 +253,8 @@ export function seedDb(): Db {
     projectId: p.id,
     at: p.createdAt,
     text: `Project created for ${p.client.name}`,
+    actorId: "m-aarav",
+    role: "Owner" as const,
   }));
   const urbanPlantHistory = [
     ["2026-12-05T04:30:00.000Z", "Shoot scheduled: Promo shoot, nursery (2026-12-05 to 2026-12-06)"],
@@ -253,7 +262,7 @@ export function seedDb(): Db {
     ["2026-12-09T10:15:00.000Z", "Promo video 1: Monstera care: approved by client and delivered"],
     ["2026-12-10T08:40:00.000Z", "Promo video 3: Winter watering tips: client requested changes"],
     ["2026-12-11T06:20:00.000Z", "Promo video 2: Balcony garden setup: sent for client review"],
-  ].map(([at, text], i) => ({ id: `act-seed-up-${i}`, projectId: URBAN_PLANT_ID, at, text }));
+  ].map(([at, text], i) => ({ id: `act-seed-up-${i}`, projectId: URBAN_PLANT_ID, at, text, actorId: "m-riya", role: "Producer" as const }));
   // Newest first, as the reducer writes them.
   const all = [...activity, ...urbanPlantHistory].sort((a, b) => b.at.localeCompare(a.at));
   return structuredClone({ projects, deliverables, members, equipment, bookings, expenses, activity: all });

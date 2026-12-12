@@ -1,5 +1,7 @@
 import { formatMoney } from "./format";
 import type {
+  Activity,
+  Actor,
   Booking,
   Client,
   Db,
@@ -31,7 +33,7 @@ export type DeliverableStep = "send" | "changes" | "approve" | "deliver";
  * Every action carries its own ids and timestamp, so the reducer stays pure.
  * React may call a reducer twice in development, and it must give the same result.
  */
-export type Action =
+export type Action = (
   | { type: "createProject"; at: string; project: NewProject }
   | { type: "setProjectStatus"; at: string; projectId: string; status: ProjectStatus }
   | { type: "addDeliverable"; at: string; deliverable: Omit<Deliverable, "status" | "approval" | "revisions"> }
@@ -39,20 +41,28 @@ export type Action =
   | { type: "deliverableStep"; at: string; id: string; step: DeliverableStep }
   | { type: "assignMember"; at: string; projectId: string; memberId: string; role: string }
   | { type: "unassignMember"; at: string; projectId: string; memberId: string }
-  | { type: "addBooking"; at: string; booking: Booking }
+  | { type: "addBooking"; at: string; booking: Booking; reason?: string }
   | { type: "removeBooking"; at: string; id: string }
   | { type: "addExpense"; at: string; expense: Expense }
   | { type: "removeExpense"; at: string; id: string }
   | { type: "toggleMaintenance"; equipmentId: string }
-  | { type: "replace"; db: Db };
+  | { type: "replace"; db: Db }
+) & {
+  /** Who made the change. The store adds the current "Viewing as" persona. */
+  by?: Actor;
+};
 
 function nextCode(projects: Project[]): string {
   const highest = projects.reduce((max, p) => Math.max(max, Number(p.code.replace(/\D/g, "")) || 0), 100);
   return `FW-${highest + 1}`;
 }
 
-function log(db: Db, projectId: string, at: string, text: string): Db {
-  const entry = { id: `act-${at}-${db.activity.length}`, projectId, at, text };
+/** Appends an activity entry stamped with who made the change, and why when a reason was given. */
+function log(db: Db, projectId: string, action: { at: string; by?: Actor }, text: string, reason?: string): Db {
+  const { at, by } = action;
+  const entry: Activity = { id: `act-${at}-${db.activity.length}`, projectId, at, text };
+  if (by) Object.assign(entry, { actorId: by.memberId, role: by.role });
+  if (reason) entry.reason = reason;
   return { ...db, activity: [entry, ...db.activity] };
 }
 
@@ -110,19 +120,19 @@ export function reducer(db: Db, action: Action): Db {
       return log(
         next,
         p.id,
-        action.at,
+        action,
         `Project created for ${p.client.name}: ${formatMoney(p.contractValue)} contract, ${deliverables.length} deliverables`,
       );
     }
 
     case "setProjectStatus": {
       const projects = db.projects.map((p) => (p.id === action.projectId ? { ...p, status: action.status } : p));
-      return log({ ...db, projects }, action.projectId, action.at, `Project status changed to ${action.status}`);
+      return log({ ...db, projects }, action.projectId, action, `Project status changed to ${action.status}`);
     }
 
     case "addDeliverable": {
       const d: Deliverable = { ...action.deliverable, status: "Not started", approval: "Not sent", revisions: 0 };
-      return log({ ...db, deliverables: [...db.deliverables, d] }, d.projectId, action.at, `Deliverable added: ${d.name}`);
+      return log({ ...db, deliverables: [...db.deliverables, d] }, d.projectId, action, `Deliverable added: ${d.name}`);
     }
 
     case "updateDeliverable": {
@@ -144,14 +154,14 @@ export function reducer(db: Db, action: Action): Db {
         changes.push(`due date ${patch.dueDate}`);
       }
       if (changes.length === 0) return { ...db, deliverables };
-      return log({ ...db, deliverables }, before.projectId, action.at, `${before.name}: ${changes.join(", ")}`);
+      return log({ ...db, deliverables }, before.projectId, action, `${before.name}: ${changes.join(", ")}`);
     }
 
     case "deliverableStep": {
       const before = db.deliverables.find((d) => d.id === action.id);
       if (!before) return db;
       const deliverables = db.deliverables.map((d) => (d.id === action.id ? stepDeliverable(d, action.step) : d));
-      return log({ ...db, deliverables }, before.projectId, action.at, `${before.name}: ${STEP_LOG[action.step]}`);
+      return log({ ...db, deliverables }, before.projectId, action, `${before.name}: ${STEP_LOG[action.step]}`);
     }
 
     case "assignMember": {
@@ -163,7 +173,7 @@ export function reducer(db: Db, action: Action): Db {
       return log(
         { ...db, projects },
         action.projectId,
-        action.at,
+        action,
         `${memberName(db, action.memberId)} assigned as ${action.role}`,
       );
     }
@@ -172,19 +182,20 @@ export function reducer(db: Db, action: Action): Db {
       const projects = db.projects.map((p) =>
         p.id === action.projectId ? { ...p, team: p.team.filter((t) => t.memberId !== action.memberId) } : p,
       );
-      return log({ ...db, projects }, action.projectId, action.at, `${memberName(db, action.memberId)} removed from the team`);
+      return log({ ...db, projects }, action.projectId, action, `${memberName(db, action.memberId)} removed from the team`);
     }
 
     case "addBooking": {
       const b = action.booking;
       const span = b.start === b.end ? b.start : `${b.start} to ${b.end}`;
-      return log({ ...db, bookings: [...db.bookings, b] }, b.projectId, action.at, `${b.kind} scheduled: ${b.title} (${span})`);
+      const clash = action.reason ? " despite a double booking" : "";
+      return log({ ...db, bookings: [...db.bookings, b] }, b.projectId, action, `${b.kind} scheduled${clash}: ${b.title} (${span})`, action.reason);
     }
 
     case "removeBooking": {
       const b = db.bookings.find((x) => x.id === action.id);
       if (!b) return db;
-      return log({ ...db, bookings: db.bookings.filter((x) => x.id !== action.id) }, b.projectId, action.at, `Booking removed: ${b.title}`);
+      return log({ ...db, bookings: db.bookings.filter((x) => x.id !== action.id) }, b.projectId, action, `Booking removed: ${b.title}`);
     }
 
     case "addExpense": {
@@ -192,7 +203,7 @@ export function reducer(db: Db, action: Action): Db {
       return log(
         { ...db, expenses: [...db.expenses, e] },
         e.projectId,
-        action.at,
+        action,
         `Expense recorded: ${formatMoney(e.amount)} for ${e.category} (${e.description})`,
       );
     }
@@ -203,7 +214,7 @@ export function reducer(db: Db, action: Action): Db {
       return log(
         { ...db, expenses: db.expenses.filter((x) => x.id !== action.id) },
         e.projectId,
-        action.at,
+        action,
         `Expense removed: ${formatMoney(e.amount)} (${e.description})`,
       );
     }

@@ -121,11 +121,26 @@ export interface Expense {
   amount: Paise;
 }
 
+/** Who is using the demo. Roles decide what each person may see (owner, producer, crew). */
+export const ROLES = ["Owner", "Producer", "Crew"] as const;
+export type Role = (typeof ROLES)[number];
+
+/** The person behind a change: a team member acting in a role. */
+export interface Actor {
+  memberId: string;
+  role: Role;
+}
+
 export interface Activity {
   id: string;
   projectId: string;
   at: string;
   text: string;
+  /** Who made the change. Missing only in data saved before decision history existed. */
+  actorId?: string;
+  role?: Role;
+  /** Why, when the change was a judgment call (for example, booking a clash anyway). */
+  reason?: string;
 }
 
 export interface Db {

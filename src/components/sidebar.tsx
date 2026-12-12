@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { parseDay, TODAY } from "@/lib/format";
-import { useStore } from "@/lib/store";
+import { useLookups, useStore } from "@/lib/store";
+import { PERSONAS } from "@/lib/seed";
 import { BrandMark } from "./brand";
 import { Icon } from "./ui";
 
@@ -103,12 +104,36 @@ export function Sidebar() {
             <span><strong className="font-semibold text-primary">{crewToday}</strong> crew booked</span>
           </div>
         </div>
+        <ViewingAs />
         <div className="flex items-center justify-between gap-2">
           <ResetButton />
           <Link href="/" className="btn btn-ghost btn-xs">Sign out</Link>
         </div>
       </div>
     </aside>
+  );
+}
+
+/** The demo's stand-in for signing in: pick a team member and role. Every change is recorded against them. */
+function ViewingAs() {
+  const { viewer, setViewer } = useStore();
+  const { member } = useLookups();
+  return (
+    <label className="flex flex-col gap-1" htmlFor="viewing-as">
+      <span className="font-mono text-[10.5px] uppercase tracking-widest text-base-content/50">Viewing as</span>
+      <select
+        id="viewing-as"
+        className="select select-sm w-full"
+        value={viewer.memberId}
+        onChange={(e) => setViewer(PERSONAS.find((p) => p.memberId === e.target.value) ?? PERSONAS[0])}
+      >
+        {PERSONAS.map((p) => (
+          <option key={p.memberId} value={p.memberId}>
+            {member(p.memberId)?.name} · {p.role}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
