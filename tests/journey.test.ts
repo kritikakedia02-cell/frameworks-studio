@@ -64,7 +64,40 @@ describe("project journey through the reducer", () => {
     expect(projectProgress("p-new", db.deliverables).ratio).toBeCloseTo(0.15);
 
     db = run(db, { type: "deliverableStep", at: AT, id: "d-new-1", step: "approve" });
+    expect(projectProgress("p-new", db.deliverables)).toEqual({ ratio: 0.18, delivered: 0, total: 5 });
+
+    db = run(db, { type: "deliverableStep", at: AT, id: "d-new-1", step: "deliver" });
     expect(projectProgress("p-new", db.deliverables)).toEqual({ ratio: 0.2, delivered: 1, total: 5 });
+  });
+
+  it("counts an Editing deliverable between production and client review", () => {
+    let db = newProject(seedDb());
+    db = run(db, { type: "updateDeliverable", at: AT, id: "d-new-1", patch: { status: "Editing" } });
+    expect(projectProgress("p-new", db.deliverables).ratio).toBeCloseTo(0.12);
+    expect(deliverableCounts(db.deliverables.filter((d) => d.projectId === "p-new"))).toMatchObject({ inProgress: 1, delivered: 0 });
+  });
+
+  it("refuses review, approval and delivery set directly as a status", () => {
+    let db = newProject(seedDb());
+    for (const status of ["Client review", "Approved", "Delivered"] as const) {
+      db = run(db, { type: "updateDeliverable", at: AT, id: "d-new-1", patch: { status } });
+      expect(db.deliverables.find((x) => x.id === "d-new-1")).toMatchObject({ status: "Not started", approval: "Not sent" });
+    }
+  });
+
+  it("locks the status once a deliverable is with the client", () => {
+    let db = newProject(seedDb());
+    db = run(db, { type: "deliverableStep", at: AT, id: "d-new-1", step: "send" });
+    db = run(db, { type: "updateDeliverable", at: AT, id: "d-new-1", patch: { status: "Editing", ownerId: "m-neha" } });
+    expect(db.deliverables.find((x) => x.id === "d-new-1")).toMatchObject({ status: "Client review", ownerId: "m-neha" });
+  });
+
+  it("keeps approval and delivery as separate steps", () => {
+    let db = newProject(seedDb());
+    db = run(db, { type: "deliverableStep", at: AT, id: "d-new-1", step: "send" }, { type: "deliverableStep", at: AT, id: "d-new-1", step: "approve" });
+    expect(db.deliverables.find((x) => x.id === "d-new-1")).toMatchObject({ status: "Approved", approval: "Approved" });
+    db = run(db, { type: "deliverableStep", at: AT, id: "d-new-1", step: "deliver" });
+    expect(db.deliverables.find((x) => x.id === "d-new-1")).toMatchObject({ status: "Delivered", approval: "Approved" });
   });
 
   it("counts a revision each time the client requests changes", () => {
@@ -285,7 +318,7 @@ describe("needs attention", () => {
   it("puts high-severity problems first: conflicts and overruns before budget risk", () => {
     const rows = projectsNeedingAttention(seedDb()).map((r) => [r.project.client.name, r.reasons.map((x) => x.label)]);
     expect(rows).toEqual([
-      ["Nimbus Fintech", ["Resource conflict on 15 Dec", "90% of budget used", "Due in 4 days, 72% done", "Client changes on 1 deliverable"]],
+      ["Nimbus Fintech", ["Resource conflict on 15 Dec", "90% of budget used", "Due in 4 days, 77% done", "Client changes on 1 deliverable"]],
       ["Brew & Co. Coffee", ["Resource conflict on 15 Dec"]],
       ["Kalaa Jewellers", ["Over budget by ₹15,000"]],
       ["Urban Plant", ["92% of budget used", "Client changes on 1 deliverable"]],

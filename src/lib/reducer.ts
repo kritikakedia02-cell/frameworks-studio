@@ -4,13 +4,13 @@ import type {
   Client,
   Db,
   Deliverable,
-  DeliverableStatus,
   Expense,
   IsoDate,
   Paise,
   Project,
   ProjectStatus,
 } from "./types";
+import { isWorkStatus } from "./types";
 
 export interface NewProject {
   id: string;
@@ -25,7 +25,7 @@ export interface NewProject {
   deliverables: { id: string; name: string; dueDate: IsoDate; ownerId: string | null }[];
 }
 
-export type DeliverableStep = "send" | "changes" | "approve";
+export type DeliverableStep = "send" | "changes" | "approve" | "deliver";
 
 /**
  * Every action carries its own ids and timestamp, so the reducer stays pure.
@@ -67,14 +67,17 @@ function stepDeliverable(d: Deliverable, step: DeliverableStep): Deliverable {
     case "changes":
       return { ...d, status: "In progress", approval: "Changes requested", revisions: d.revisions + 1 };
     case "approve":
-      return { ...d, status: "Delivered", approval: "Approved" };
+      return { ...d, status: "Approved", approval: "Approved" };
+    case "deliver":
+      return { ...d, status: "Delivered" };
   }
 }
 
 const STEP_LOG: Record<DeliverableStep, string> = {
   send: "sent for client review",
   changes: "client requested changes",
-  approve: "approved by client and delivered",
+  approve: "approved by client",
+  deliver: "delivered to client",
 };
 
 export function reducer(db: Db, action: Action): Db {
@@ -125,17 +128,20 @@ export function reducer(db: Db, action: Action): Db {
     case "updateDeliverable": {
       const before = db.deliverables.find((d) => d.id === action.id);
       if (!before) return db;
-      const after: Deliverable = { ...before, ...action.patch };
+      // A status set by hand must stay in-house work, and work already with the client moves only through the steps.
+      const { status, ...rest } = action.patch;
+      const patch: typeof action.patch = status !== undefined && isWorkStatus(status) && isWorkStatus(before.status) ? action.patch : rest;
+      const after: Deliverable = { ...before, ...patch };
       const deliverables = db.deliverables.map((d) => (d.id === action.id ? after : d));
       const changes: string[] = [];
-      if (action.patch.status !== undefined && action.patch.status !== before.status) {
-        changes.push(`status ${before.status} → ${action.patch.status as DeliverableStatus}`);
+      if (patch.status !== undefined && patch.status !== before.status) {
+        changes.push(`status ${before.status} → ${patch.status}`);
       }
-      if (action.patch.ownerId !== undefined && action.patch.ownerId !== before.ownerId) {
-        changes.push(`owner ${memberName(db, action.patch.ownerId)}`);
+      if (patch.ownerId !== undefined && patch.ownerId !== before.ownerId) {
+        changes.push(`owner ${memberName(db, patch.ownerId)}`);
       }
-      if (action.patch.dueDate !== undefined && action.patch.dueDate !== before.dueDate) {
-        changes.push(`due date ${action.patch.dueDate}`);
+      if (patch.dueDate !== undefined && patch.dueDate !== before.dueDate) {
+        changes.push(`due date ${patch.dueDate}`);
       }
       if (changes.length === 0) return { ...db, deliverables };
       return log({ ...db, deliverables }, before.projectId, action.at, `${before.name}: ${changes.join(", ")}`);

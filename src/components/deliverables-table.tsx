@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import type { DeliverableStep } from "@/lib/reducer";
 import { useLookups, useStore } from "@/lib/store";
-import { DELIVERABLE_STATUSES, type Deliverable, type DeliverableStatus } from "@/lib/types";
+import { isWorkStatus, WORK_STATUSES, type Deliverable, type DeliverableStatus } from "@/lib/types";
 import { ApprovalPill, DueDate, Pill } from "./ui";
 import { Countdown, DeliverableThumb, StageTrack } from "./production";
 import { EMPTY, SUB, TABLE, THEAD } from "./ds";
@@ -80,13 +81,16 @@ export function DeliverablesTable({
                 </td>
                 <td>
                   <StageTrack d={d} />
+                  {/* With the client, the status moves only through the next-step buttons, so approval cannot be skipped. */}
                   <select
                     className="select select-xs mt-2 w-32"
                     aria-label={`Status of ${d.name}`}
+                    title={isWorkStatus(d.status) ? undefined : "Set by the client review steps"}
                     value={d.status}
+                    disabled={!isWorkStatus(d.status)}
                     onChange={(e) => updateDeliverable(d.id, { status: e.target.value as DeliverableStatus })}
                   >
-                    {DELIVERABLE_STATUSES.map((s) => (
+                    {(isWorkStatus(d.status) ? WORK_STATUSES : [d.status]).map((s) => (
                       <option key={s}>{s}</option>
                     ))}
                   </select>
@@ -107,8 +111,15 @@ export function DeliverablesTable({
   );
 }
 
-function NextStep({ d, onStep }: { d: Deliverable; onStep: (step: "send" | "changes" | "approve") => void }) {
+function NextStep({ d, onStep }: { d: Deliverable; onStep: (step: DeliverableStep) => void }) {
   if (d.status === "Delivered") return <span className={SUB}>Done</span>;
+  if (d.status === "Approved") {
+    return (
+      <button type="button" className="btn btn-success btn-soft btn-xs whitespace-nowrap" onClick={() => onStep("deliver")}>
+        Mark delivered
+      </button>
+    );
+  }
   if (d.approval === "Pending") {
     return (
       <div className="flex flex-col items-start gap-1">

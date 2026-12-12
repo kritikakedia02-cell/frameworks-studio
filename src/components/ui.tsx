@@ -37,7 +37,9 @@ const PROJECT_TONE: Record<ProjectStatus, Tone> = {
 const DELIVERABLE_TONE: Record<DeliverableStatus, Tone> = {
   "Not started": "grey",
   "In progress": "blue",
+  Editing: "violet",
   "Client review": "amber",
+  Approved: "green",
   Delivered: "green",
 };
 

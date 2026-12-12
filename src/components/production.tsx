@@ -96,15 +96,17 @@ export function ProjectCell({ project, sub }: { project: Pick<Project, "type" | 
 
 /**
  * The production stage shown for a deliverable, derived from its status and client approval.
- * The data has no separate "Editing" or "Approved" step, so those are not shown.
+ * Revisions is the only derived stage: work the client sent back, whatever status it is in.
  */
-export const STAGES = ["Not started", "In production", "Client review", "Revisions", "Delivered"] as const;
+export const STAGES = ["Not started", "In production", "Editing", "Client review", "Revisions", "Approved", "Delivered"] as const;
 export type Stage = (typeof STAGES)[number];
 
 export function stageOf(d: Pick<Deliverable, "status" | "approval">): Stage {
   if (d.status === "Delivered") return "Delivered";
+  if (d.status === "Approved") return "Approved";
   if (d.status === "Client review") return "Client review";
   if (d.approval === "Changes requested") return "Revisions";
+  if (d.status === "Editing") return "Editing";
   if (d.status === "In progress") return "In production";
   return "Not started";
 }
@@ -112,12 +114,14 @@ export function stageOf(d: Pick<Deliverable, "status" | "approval">): Stage {
 const STAGE_TINT: Record<Stage, Tint> = {
   "Not started": "grey",
   "In production": "blue",
+  Editing: "violet",
   "Client review": "amber",
   Revisions: "amber",
+  Approved: "green",
   Delivered: "green",
 };
 
-/** A compact five-step track with the current stage named. */
+/** A compact seven-step track with the current stage named. */
 export function StageTrack({ d }: { d: Pick<Deliverable, "status" | "approval"> }) {
   const stage = stageOf(d);
   const at = STAGES.indexOf(stage);
