@@ -147,87 +147,87 @@ export default function NewProjectPage() {
   const errorCount = Object.keys(errors).length;
 
   return (
-    <div className="page">
+    <div className="mx-auto flex max-w-[1240px] flex-col gap-5">
       <PageHeader
-        breadcrumb={<><Link href="/projects">Projects</Link> / New project</>}
+        breadcrumb={<><Link href="/projects" className="link-hover">Projects</Link> / New project</>}
         eyebrow="New production"
         title="New project"
         subtitle="Set up the client, the scope, the money and the deliverables."
         actions={
-          <button type="button" onClick={() => { setDraft(URBAN_PLANT_JANUARY); setErrors({}); setSubmitted(false); }}>
+          <button type="button" className="btn btn-neutral border-base-300" onClick={() => { setDraft(URBAN_PLANT_JANUARY); setErrors({}); setSubmitted(false); }}>
             Fill example: Urban Plant January order
           </button>
         }
       />
 
-      <form className="form" onSubmit={submit} noValidate>
+      <form className="flex max-w-[920px] flex-col gap-4" onSubmit={submit} noValidate>
         {errorCount > 0 && (
-          <div className="banner danger" role="alert">
+          <div className="alert alert-error alert-soft border border-error/40" role="alert">
             Fix {errorCount} {errorCount === 1 ? "field" : "fields"} before you create the project.
           </div>
         )}
 
-        <div className="card">
-          <section className="form-section">
+        <div className="card overflow-hidden border border-base-300 bg-base-200">
+          <section className="grid gap-3 p-5 xl:grid-cols-[220px_1fr] xl:gap-6 [&+&]:border-t [&+&]:border-base-300">
             <div>
-              <h2>Client</h2>
-              <p className="muted small">Who the work is for and who approves it.</p>
+              <h2 className="text-[15px] font-semibold">Client</h2>
+              <p className="text-base-content/60 text-xs">Who the work is for and who approves it.</p>
             </div>
-            <div className="form-grid">
+            <div className="grid gap-3.5 sm:grid-cols-2">
               <Field label="Client name" error={errors.clientName}>
-                <input value={draft.clientName} onChange={(e) => set("clientName", e.target.value)} />
+                <input className="input input-sm w-full" value={draft.clientName} onChange={(e) => set("clientName", e.target.value)} />
               </Field>
               <Field label="Contact person">
-                <input value={draft.contactName} onChange={(e) => set("contactName", e.target.value)} />
+                <input className="input input-sm w-full" value={draft.contactName} onChange={(e) => set("contactName", e.target.value)} />
               </Field>
               <Field label="Email" error={errors.email}>
-                <input type="email" value={draft.email} onChange={(e) => set("email", e.target.value)} />
+                <input className="input input-sm w-full" type="email" value={draft.email} onChange={(e) => set("email", e.target.value)} />
               </Field>
               <Field label="Phone">
-                <input type="tel" value={draft.phone} onChange={(e) => set("phone", e.target.value)} />
+                <input className="input input-sm w-full" type="tel" value={draft.phone} onChange={(e) => set("phone", e.target.value)} />
               </Field>
             </div>
           </section>
 
-          <section className="form-section">
+          <section className="grid gap-3 p-5 xl:grid-cols-[220px_1fr] xl:gap-6 [&+&]:border-t [&+&]:border-base-300">
             <div>
-              <h2>Project</h2>
-              <p className="muted small">What you will make and by when.</p>
+              <h2 className="text-[15px] font-semibold">Project</h2>
+              <p className="text-base-content/60 text-xs">What you will make and by when.</p>
             </div>
-            <div className="form-grid">
+            <div className="grid gap-3.5 sm:grid-cols-2">
               <Field label="Project name" error={errors.name}>
-                <input value={draft.name} onChange={(e) => set("name", e.target.value)} />
+                <input className="input input-sm w-full" value={draft.name} onChange={(e) => set("name", e.target.value)} />
               </Field>
               <Field label="Project type">
-                <select value={draft.type} onChange={(e) => set("type", e.target.value)}>
+                <select className="select select-sm w-full" value={draft.type} onChange={(e) => set("type", e.target.value)}>
                   {PROJECT_TYPES.map((t) => <option key={t}>{t}</option>)}
                 </select>
               </Field>
               <Field label="Start date" error={errors.startDate}>
-                <input type="date" value={draft.startDate} onChange={(e) => set("startDate", e.target.value)} />
+                <input className="input input-sm w-full" type="date" value={draft.startDate} onChange={(e) => set("startDate", e.target.value)} />
               </Field>
               <Field label="Final deadline" error={errors.deadline}>
-                <input type="date" value={draft.deadline} onChange={(e) => set("deadline", e.target.value)} />
+                <input className="input input-sm w-full" type="date" value={draft.deadline} onChange={(e) => set("deadline", e.target.value)} />
               </Field>
               <Field label="Scope of work" wide>
-                <textarea rows={3} value={draft.scope} onChange={(e) => set("scope", e.target.value)} />
+                <textarea className="textarea textarea-sm w-full" rows={3} value={draft.scope} onChange={(e) => set("scope", e.target.value)} />
               </Field>
             </div>
           </section>
 
-          <section className="form-section">
+          <section className="grid gap-3 p-5 xl:grid-cols-[220px_1fr] xl:gap-6 [&+&]:border-t [&+&]:border-base-300">
             <div>
-              <h2>Budget</h2>
-              <p className="muted small">Amounts in rupees, without GST.</p>
+              <h2 className="text-[15px] font-semibold">Budget</h2>
+              <p className="text-base-content/60 text-xs">Amounts in rupees, without GST.</p>
             </div>
-            <div className="form-grid">
+            <div className="grid gap-3.5 sm:grid-cols-2">
               <Field label="Contract value (₹)" error={errors.contractValue}>
-                <input type="number" min={0} step={1000} inputMode="numeric" value={draft.contractValue} onChange={(e) => set("contractValue", e.target.value)} />
+                <input className="input input-sm w-full" type="number" min={0} step={1000} inputMode="numeric" value={draft.contractValue} onChange={(e) => set("contractValue", e.target.value)} />
               </Field>
               <Field label="Estimated budget (₹)" error={errors.estimatedBudget}>
-                <input type="number" min={0} step={1000} inputMode="numeric" value={draft.estimatedBudget} onChange={(e) => set("estimatedBudget", e.target.value)} />
+                <input className="input input-sm w-full" type="number" min={0} step={1000} inputMode="numeric" value={draft.estimatedBudget} onChange={(e) => set("estimatedBudget", e.target.value)} />
               </Field>
-              <p className="wide muted small">
+              <p className="col-span-full text-base-content/60 text-xs">
                 {contract > 0 && budget > 0 ? (
                   <>
                     Forecast project profit:{" "}
@@ -241,23 +241,23 @@ export default function NewProjectPage() {
             </div>
           </section>
 
-          <section className="form-section">
+          <section className="grid gap-3 p-5 xl:grid-cols-[220px_1fr] xl:gap-6 [&+&]:border-t [&+&]:border-base-300">
             <div>
-              <h2>Deliverables</h2>
-              <p className="muted small">Each video or asset the client receives. You can add more later.</p>
+              <h2 className="text-[15px] font-semibold">Deliverables</h2>
+              <p className="text-base-content/60 text-xs">Each video or asset the client receives. You can add more later.</p>
             </div>
-            <div className="deliverable-rows">
-              {errors.deliverables && <span className="field-error">{errors.deliverables}</span>}
+            <div className="flex flex-col gap-2">
+              {errors.deliverables && <span className="text-xs text-error">{errors.deliverables}</span>}
               {draft.deliverables.map((row, i) => (
-                <div className="deliverable-row" key={row.key}>
+                <div className="grid grid-cols-2 items-start gap-2 lg:grid-cols-[1fr_160px_180px_auto]" key={row.key}>
                   <Field label={i === 0 ? "Deliverable" : ""} error={errors[`d-name-${row.key}`]}>
-                    <input aria-label={`Deliverable ${i + 1} name`} placeholder="e.g. Promo video 1" value={row.name} onChange={(e) => setRow(row.key, { name: e.target.value })} />
+                    <input className="input input-sm w-full" aria-label={`Deliverable ${i + 1} name`} placeholder="e.g. Promo video 1" value={row.name} onChange={(e) => setRow(row.key, { name: e.target.value })} />
                   </Field>
                   <Field label={i === 0 ? "Due date" : ""} error={errors[`d-due-${row.key}`]}>
-                    <input aria-label={`Deliverable ${i + 1} due date`} type="date" value={row.dueDate} onChange={(e) => setRow(row.key, { dueDate: e.target.value })} />
+                    <input className="input input-sm w-full" aria-label={`Deliverable ${i + 1} due date`} type="date" value={row.dueDate} onChange={(e) => setRow(row.key, { dueDate: e.target.value })} />
                   </Field>
                   <Field label={i === 0 ? "Owner" : ""}>
-                    <select aria-label={`Deliverable ${i + 1} owner`} value={row.ownerId} onChange={(e) => setRow(row.key, { ownerId: e.target.value })}>
+                    <select className="select select-sm w-full" aria-label={`Deliverable ${i + 1} owner`} value={row.ownerId} onChange={(e) => setRow(row.key, { ownerId: e.target.value })}>
                       <option value="">Unassigned</option>
                       {db.members.map((m) => (
                         <option key={m.id} value={m.id}>{m.name} ({m.role})</option>
@@ -266,8 +266,7 @@ export default function NewProjectPage() {
                   </Field>
                   <button
                     type="button"
-                    className="ghost"
-                    style={{ marginTop: i === 0 ? "1.35rem" : 0 }}
+                    className={`btn btn-ghost btn-sm ${i === 0 ? "lg:mt-6" : ""}`}
                     aria-label={`Remove deliverable ${i + 1}`}
                     onClick={() => set("deliverables", draft.deliverables.filter((r) => r.key !== row.key))}
                   >
@@ -276,15 +275,15 @@ export default function NewProjectPage() {
                 </div>
               ))}
               <div>
-                <button type="button" onClick={addRow}>Add deliverable</button>
+                <button type="button" className="btn btn-neutral btn-sm border-base-300" onClick={addRow}>Add deliverable</button>
               </div>
             </div>
           </section>
         </div>
 
-        <div className="form-actions">
-          <Link href="/projects" className="button">Cancel</Link>
-          <button type="submit" className="primary">Create project</button>
+        <div className="flex justify-end gap-2">
+          <Link href="/projects" className="btn btn-neutral btn-sm">Cancel</Link>
+          <button type="submit" className="btn btn-primary btn-sm">Create project</button>
         </div>
       </form>
     </div>
@@ -293,10 +292,10 @@ export default function NewProjectPage() {
 
 function Field({ label, error, wide, children }: { label: string; error?: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <label className={`field ${wide ? "wide" : ""}`}>
-      {label && <span>{label}</span>}
+    <label className={`flex flex-col gap-1.5 ${wide ? "wide" : ""}`}>
+      {label && <span className="text-xs font-medium text-base-content/60">{label}</span>}
       {children}
-      {error && <span className="field-error">{error}</span>}
+      {error && <span className="text-xs text-error">{error}</span>}
     </label>
   );
 }

@@ -31,35 +31,35 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
   const kit = [...new Set(bookings.flatMap((b) => b.equipmentIds))];
 
   return (
-    <div className="grid-3">
-      <section className="card">
-        <div className="card-header">
-          <h2>Project team</h2>
-          <span className="muted small">{project.team.length} people</span>
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <section className="card overflow-hidden border border-base-300 bg-base-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
+          <h2 className="text-[15px] font-semibold">Project team</h2>
+          <span className="text-base-content/60 text-xs">{project.team.length} people</span>
         </div>
         {available.length > 0 && (
-          <form className="inline-form" onSubmit={submit}>
-            <label className="field">
-              <span>Person</span>
-              <select value={memberId} onChange={(e) => pick(e.target.value)}>
+          <form className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] items-end gap-3 border-b border-base-300 bg-base-300/60 p-4" onSubmit={submit}>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-base-content/60">Person</span>
+              <select className="select select-sm w-full" value={memberId} onChange={(e) => pick(e.target.value)}>
                 {available.map((m) => (
                   <option key={m.id} value={m.id}>{m.name} · {m.kind === "Freelancer" ? "Freelancer" : "Team"}</option>
                 ))}
               </select>
             </label>
-            <label className="field">
-              <span>Role on this project</span>
-              <input value={role} onChange={(e) => setRole(e.target.value)} />
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-base-content/60">Role on this project</span>
+              <input className="input input-sm w-full" value={role} onChange={(e) => setRole(e.target.value)} />
             </label>
-            <div><button type="submit" className="primary">Assign</button></div>
+            <div><button type="submit" className="btn btn-primary btn-sm">Assign</button></div>
           </form>
         )}
         {project.team.length === 0 ? (
-          <p className="empty">No one is assigned yet. Pick a person above to build the crew.</p>
+          <p className="p-4 text-base-content/60">No one is assigned yet. Pick a person above to build the crew.</p>
         ) : (
-          <div className="table-wrap">
-            <table>
-              <thead>
+          <div className="overflow-x-auto">
+            <table className="table table-sm">
+              <thead className="bg-base-300 text-base-content/60">
                 <tr><th>Name</th><th>Role on project</th><th>Type</th><th>Today</th><th /></tr>
               </thead>
               <tbody>
@@ -69,9 +69,9 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
                   const today = bookingOn(bookingsForMember(m.id, db.bookings));
                   return (
                     <tr key={t.memberId}>
-                      <td><div className="cell-title">{m.name}</div><div className="cell-sub">{m.phone}</div></td>
+                      <td><div className="font-semibold">{m.name}</div><div className="text-xs text-base-content/60">{m.phone}</div></td>
                       <td>{t.role}</td>
-                      <td>{m.kind}{m.dayRate !== null && <div className="cell-sub">{formatMoney(m.dayRate)}/day</div>}</td>
+                      <td>{m.kind}{m.dayRate !== null && <div className="text-xs text-base-content/60">{formatMoney(m.dayRate)}/day</div>}</td>
                       <td>
                         {today ? (
                           <Pill tone="amber">On {projectById(today.projectId)?.name}</Pill>
@@ -79,7 +79,7 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
                           <Pill tone="green">Available</Pill>
                         )}
                       </td>
-                      <td className="right">
+                      <td className="text-right">
                         <ConfirmButton label="Remove" confirmLabel="Remove from team" onConfirm={() => unassignMember(project.id, m.id)} />
                       </td>
                     </tr>
@@ -91,22 +91,22 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
         )}
       </section>
 
-      <section className="card">
-        <div className="card-header">
-          <h2>Equipment booked</h2>
-          <button type="button" className="small" onClick={onSchedule}>Schedule production</button>
+      <section className="card overflow-hidden border border-base-300 bg-base-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
+          <h2 className="text-[15px] font-semibold">Equipment booked</h2>
+          <button type="button" className="btn btn-neutral btn-xs" onClick={onSchedule}>Schedule production</button>
         </div>
         {kit.length === 0 ? (
-          <p className="empty">No equipment is booked. Book kit when you schedule a shoot.</p>
+          <p className="p-4 text-base-content/60">No equipment is booked. Book kit when you schedule a shoot.</p>
         ) : (
           <ul className="list">
             {kit.map((id) => {
               const uses = bookings.filter((b) => b.equipmentIds.includes(id));
               return (
-                <li key={id}>
-                  <div>
-                    <div className="cell-title">{equipment(id)?.name}</div>
-                    <div className="cell-sub">{uses.map((b) => `${b.title} (${formatShortDate(b.start)})`).join(", ")}</div>
+                <li key={id} className="list-row items-center rounded-none border-b border-base-300 last:border-b-0">
+                  <div className="list-col-grow">
+                    <div className="font-semibold">{equipment(id)?.name}</div>
+                    <div className="text-xs text-base-content/60">{uses.map((b) => `${b.title} (${formatShortDate(b.start)})`).join(", ")}</div>
                   </div>
                 </li>
               );

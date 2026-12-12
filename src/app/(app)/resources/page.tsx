@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Camera, UserRound, Users } from "lucide-react";
 import { KitIcon } from "@/components/production";
+import { CARD, PAGE, SUB, TABLE, THEAD } from "@/components/ds";
 import { bookingOn, bookingsForEquipment, bookingsForMember, conflictsFor, isActive, nextBooking, upcomingConflicts } from "@/lib/calc";
 import { addDays, formatMoney, formatShortDate, TODAY } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
@@ -59,7 +60,7 @@ function Resources() {
   const kitFree = db.equipment.filter((q) => !q.inMaintenance && !bookingOn(bookingsForEquipment(q.id, db.bookings)));
 
   return (
-    <div className="page">
+    <div className={PAGE}>
       <PageHeader
         eyebrow={<>Crew and kit · {db.members.length} people · {db.equipment.length} items</>}
         title="Resources & Team"
@@ -83,7 +84,7 @@ function Resources() {
         ]}
       />
 
-      <p className="muted small">
+      <p className={SUB}>
         &quot;Today&quot; shows who is free right now. &quot;Next booking&quot; looks ahead and marks any double booking in red.
       </p>
 
@@ -97,7 +98,7 @@ function Resources() {
         onChange={setTab}
       />
 
-      <section className="card">
+      <section className={CARD}>
         {tab === "team" && <PeopleTable people={team} focus={focus} />}
         {tab === "freelancers" && <PeopleTable people={freelancers} showRate focus={focus} />}
         {tab === "equipment" && <EquipmentTable focus={focus} />}
@@ -110,15 +111,15 @@ function Resources() {
 function BookingCell({ booking, resourceId }: { booking: Booking | undefined; resourceId: string }) {
   const { db } = useStore();
   const { project } = useLookups();
-  if (!booking) return <span className="muted">None</span>;
+  if (!booking) return <span className="text-base-content/50">None</span>;
   const clash = conflictsFor(booking, db.bookings).some((c) => c.resourceId === resourceId);
   return (
     <div>
-      <div className="num">
+      <div className="flex items-center gap-1.5 whitespace-nowrap tabular-nums">
         {formatShortDate(booking.start)}{booking.end !== booking.start && ` – ${formatShortDate(booking.end)}`}{" "}
         {clash && <Pill tone="red">Conflict</Pill>}
       </div>
-      <div className="cell-sub">{booking.title} · {project(booking.projectId)?.name}</div>
+      <div className={SUB}>{booking.title} · {project(booking.projectId)?.name}</div>
     </div>
   );
 }
@@ -127,13 +128,13 @@ function PeopleTable({ people, showRate = false, focus }: { people: Member[]; sh
   const { db } = useStore();
   const { project } = useLookups();
   return (
-    <div className="table-wrap">
-      <table>
-        <thead>
+    <div className="overflow-x-auto">
+      <table className={TABLE}>
+        <thead className={THEAD}>
           <tr>
             <th>Name</th>
             <th>Role</th>
-            {showRate && <th className="right">Day rate</th>}
+            {showRate && <th className="text-right">Day rate</th>}
             <th>Assigned projects</th>
             <th>Today</th>
             <th>Next 14 days</th>
@@ -146,21 +147,25 @@ function PeopleTable({ people, showRate = false, focus }: { people: Member[]; sh
             const today = bookingOn(own);
             const projects = db.projects.filter((p) => isActive(p) && p.team.some((t) => t.memberId === m.id));
             return (
-              <tr key={m.id} id={`resource-${m.id}`} className={focus === m.id ? "focus" : undefined}>
+              <tr key={m.id} id={`resource-${m.id}`} className={focus === m.id ? "focus bg-primary/10" : undefined}>
                 <td>
-                  <div className="project-cell">
-                    <span className={`thumb avatar tint-${m.kind === "Freelancer" ? "violet" : "blue"}`} aria-hidden="true">{initials(m.name)}</span>
-                    <div><div className="cell-title nowrap">{m.name}</div><div className="cell-sub nowrap">{m.phone}</div></div>
+                  <div className="flex items-center gap-3">
+                    <div className="avatar avatar-placeholder" aria-hidden="true">
+                      <div className={`w-8 rounded-full text-xs font-semibold ${m.kind === "Freelancer" ? "bg-accent/15 text-accent" : "bg-info/15 text-info"}`}>
+                        {initials(m.name)}
+                      </div>
+                    </div>
+                    <div><div className="whitespace-nowrap font-semibold">{m.name}</div><div className={`whitespace-nowrap ${SUB}`}>{m.phone}</div></div>
                   </div>
                 </td>
                 <td>{m.role}</td>
-                {showRate && <td className="right num">{m.dayRate !== null ? formatMoney(m.dayRate) : "—"}</td>}
+                {showRate && <td className="text-right tabular-nums">{m.dayRate !== null ? formatMoney(m.dayRate) : "—"}</td>}
                 <td>
                   {projects.length === 0 ? (
-                    <span className="muted">Not assigned</span>
+                    <span className="text-base-content/50">Not assigned</span>
                   ) : (
                     projects.map((p) => (
-                      <div key={p.id}><Link href={`/projects/${p.id}?tab=team`}>{p.name}</Link></div>
+                      <div key={p.id}><Link href={`/projects/${p.id}?tab=team`} className="link-hover">{p.name}</Link></div>
                     ))
                   )}
                 </td>
@@ -180,9 +185,9 @@ function EquipmentTable({ focus }: { focus: string | null }) {
   const { db, toggleMaintenance } = useStore();
   const { project } = useLookups();
   return (
-    <div className="table-wrap">
-      <table>
-        <thead>
+    <div className="overflow-x-auto">
+      <table className={TABLE}>
+        <thead className={THEAD}>
           <tr><th>Equipment</th><th>Category</th><th>Today</th><th>Next 14 days</th><th>Next booking</th><th /></tr>
         </thead>
         <tbody>
@@ -190,11 +195,13 @@ function EquipmentTable({ focus }: { focus: string | null }) {
             const own = bookingsForEquipment(q.id, db.bookings);
             const today = bookingOn(own);
             return (
-              <tr key={q.id} id={`resource-${q.id}`} className={focus === q.id ? "focus" : undefined}>
+              <tr key={q.id} id={`resource-${q.id}`} className={focus === q.id ? "focus bg-primary/10" : undefined}>
                 <td>
-                  <div className="project-cell">
-                    <span className="thumb tint-grey" style={{ width: 32, height: 32 }} aria-hidden="true"><KitIcon category={q.category} /></span>
-                    <span className="cell-title">{q.name}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-8 flex-none place-items-center rounded-field border border-base-300 bg-base-content/10 text-base-content/70" aria-hidden="true">
+                      <KitIcon category={q.category} />
+                    </span>
+                    <span className="font-semibold">{q.name}</span>
                   </div>
                 </td>
                 <td>{q.category}</td>
@@ -209,8 +216,8 @@ function EquipmentTable({ focus }: { focus: string | null }) {
                 </td>
                 <td><Allocation bookings={own} /></td>
                 <td><BookingCell booking={nextBooking(own)} resourceId={q.id} /></td>
-                <td className="right">
-                  <button type="button" className="small" onClick={() => toggleMaintenance(q.id)}>
+                <td className="text-right">
+                  <button type="button" className="btn btn-neutral btn-xs whitespace-nowrap" onClick={() => toggleMaintenance(q.id)}>
                     {q.inMaintenance ? "Mark as working" : "Send to maintenance"}
                   </button>
                 </td>

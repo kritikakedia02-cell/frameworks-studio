@@ -4,6 +4,7 @@ import { useState } from "react";
 import { deliverableCounts, isDeliverableOverdue, progressOf } from "@/lib/calc";
 import { addDays, formatPercent, TODAY } from "@/lib/format";
 import { CountsLine } from "@/components/production";
+import { CARD, PAGE, SUB, TOOLBAR } from "@/components/ds";
 import { useStore } from "@/lib/store";
 import { APPROVALS, DELIVERABLE_STATUSES, type Approval, type DeliverableStatus } from "@/lib/types";
 import { DeliverablesTable } from "@/components/deliverables-table";
@@ -33,7 +34,7 @@ export default function DeliverablesPage() {
   const scopeName = projectId === "all" ? "All projects" : (db.projects.find((p) => p.id === projectId)?.name ?? "Project");
 
   return (
-    <div className="page">
+    <div className={PAGE}>
       <PageHeader
         eyebrow={<>Delivery board · {db.deliverables.length} deliverables · {new Set(db.deliverables.map((d) => d.projectId)).size} productions</>}
         title="Deliverables"
@@ -57,36 +58,35 @@ export default function DeliverablesPage() {
         ]}
       />
 
-      <div className="toolbar">
-        <input type="search" aria-label="Search deliverables" placeholder="Search deliverables" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select aria-label="Filter by project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+      <div className={TOOLBAR}>
+        <input type="search" className="input input-sm w-full sm:w-56" aria-label="Search deliverables" placeholder="Search deliverables" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <select className="select select-sm w-auto max-w-64" aria-label="Filter by project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
           <option value="all">All projects</option>
           {db.projects.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.client.name}</option>)}
         </select>
-        <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
+        <select className="select select-sm w-auto" aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
           <option value="open">Open (not delivered)</option>
           <option value="all">All statuses</option>
           {DELIVERABLE_STATUSES.map((s) => <option key={s}>{s}</option>)}
         </select>
-        <select aria-label="Filter by client approval" value={approval} onChange={(e) => setApproval(e.target.value as typeof approval)}>
+        <select className="select select-sm w-auto" aria-label="Filter by client approval" value={approval} onChange={(e) => setApproval(e.target.value as typeof approval)}>
           <option value="all">Any approval</option>
           {APPROVALS.map((a) => <option key={a}>{a}</option>)}
         </select>
-        <select aria-label="Filter by owner" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
+        <select className="select select-sm w-auto" aria-label="Filter by owner" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
           <option value="all">Any owner</option>
           <option value="none">Unassigned</option>
           {db.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
-        <span className="spacer" />
-        <span className="muted small">{rows.length} shown</span>
+        <span className={`ml-auto ${SUB}`}>{rows.length} shown</span>
       </div>
 
-      <p className="small" aria-live="polite">
+      <p className="text-xs" aria-live="polite">
         <strong>{scopeName}:</strong> {scopeCounts.total} deliverables · <CountsLine counts={scopeCounts} /> ·{" "}
-        <span className="muted">{formatPercent(progressOf(scoped).ratio)} progress, weighted by stage. Counts include rows the filters hide.</span>
+        <span className="text-base-content/60">{formatPercent(progressOf(scoped).ratio)} progress, weighted by stage. Counts include rows the filters hide.</span>
       </p>
 
-      <section className="card">
+      <section className={CARD}>
         <DeliverablesTable deliverables={rows} showProject emptyText="No deliverables match these filters. Change a filter to see more." />
       </section>
     </div>

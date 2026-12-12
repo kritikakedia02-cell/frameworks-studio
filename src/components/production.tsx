@@ -30,6 +30,29 @@ import { ProgressBar } from "./ui";
 
 type Tint = "blue" | "violet" | "amber" | "green" | "grey";
 
+/** Tints on the studio theme's semantic colours: a soft fill and a matching icon colour. */
+const TINT: Record<Tint, string> = {
+  blue: "bg-info/15 text-info",
+  violet: "bg-accent/15 text-accent",
+  amber: "bg-warning/15 text-warning",
+  green: "bg-success/15 text-success",
+  grey: "bg-base-content/10 text-base-content/70",
+};
+const TONE: Record<Tint, string> = {
+  blue: "text-info",
+  violet: "text-accent",
+  amber: "text-warning",
+  green: "text-success",
+  grey: "text-base-content/60",
+};
+const FILL: Record<Tint, string> = {
+  blue: "bg-info",
+  violet: "bg-accent",
+  amber: "bg-warning",
+  green: "bg-success",
+  grey: "bg-base-content/60",
+};
+
 const PROJECT_TYPE: Record<string, { icon: LucideIcon; tint: Tint }> = {
   "Brand campaign": { icon: Megaphone, tint: "amber" },
   "Social content": { icon: Smartphone, tint: "violet" },
@@ -45,7 +68,12 @@ export function ProjectThumb({ project, size = 36 }: { project: Pick<Project, "t
   const kind = PROJECT_TYPE[project.type] ?? { icon: Clapperboard, tint: "grey" as Tint };
   const Glyph = kind.icon;
   return (
-    <span className={`thumb tint-${kind.tint}`} style={{ width: size, height: size }} title={project.type} aria-hidden="true">
+    <span
+      className={`inline-grid flex-none place-items-center rounded-field border border-base-300 ${TINT[kind.tint]}`}
+      style={{ width: size, height: size }}
+      title={project.type}
+      aria-hidden="true"
+    >
       <Glyph size={Math.round(size * 0.48)} strokeWidth={1.75} />
     </span>
   );
@@ -54,11 +82,11 @@ export function ProjectThumb({ project, size = 36 }: { project: Pick<Project, "t
 /** A project name with its cover tile and production type, for compact tables. */
 export function ProjectCell({ project, sub }: { project: Pick<Project, "type" | "client" | "name">; sub?: React.ReactNode }) {
   return (
-    <div className="project-cell">
+    <div className="flex min-w-0 items-center gap-3">
       <ProjectThumb project={project} />
-      <div style={{ minWidth: 0 }}>
-        <div className="cell-title">{project.name}</div>
-        <div className="cell-sub">{sub ?? <>{project.client.name} · {project.type}</>}</div>
+      <div className="min-w-0">
+        <div className="font-semibold">{project.name}</div>
+        <div className="text-xs text-base-content/60">{sub ?? <>{project.client.name} · {project.type}</>}</div>
       </div>
     </div>
   );
@@ -94,13 +122,17 @@ export function StageTrack({ d }: { d: Pick<Deliverable, "status" | "approval"> 
   const stage = stageOf(d);
   const at = STAGES.indexOf(stage);
   return (
-    <div className="stage-track" aria-label={`Stage: ${stage}`}>
-      <div className="stage-steps" aria-hidden="true">
+    <div className="flex min-w-28 flex-col gap-1" aria-label={`Stage: ${stage}`}>
+      <div className="flex gap-[3px]" aria-hidden="true">
         {STAGES.map((s, i) => (
-          <span key={s} className={`stage-step ${i < at ? "past" : ""} ${i === at ? `now tint-${STAGE_TINT[stage]}` : ""}`} title={s} />
+          <span
+            key={s}
+            title={s}
+            className={`h-1 flex-1 rounded-sm ${i < at ? "bg-base-content/75" : i === at ? FILL[STAGE_TINT[stage]] : "bg-base-300"}`}
+          />
         ))}
       </div>
-      <span className={`stage-label tone-${STAGE_TINT[stage]}`}>{stage}</span>
+      <span className={`text-xs font-medium ${TONE[STAGE_TINT[stage]]}`}>{stage}</span>
     </div>
   );
 }
@@ -110,7 +142,7 @@ export function DeliverableThumb({ d }: { d: Pick<Deliverable, "name" | "status"
   const still = /still|image|photo/i.test(d.name);
   const Glyph = still ? ImageIcon : Play;
   return (
-    <span className={`thumb video tint-${STAGE_TINT[stageOf(d)]}`} aria-hidden="true">
+    <span className={`inline-grid h-6 w-10 flex-none place-items-center rounded-md border border-base-300 ${TINT[STAGE_TINT[stageOf(d)]]}`} aria-hidden="true">
       <Glyph size={13} strokeWidth={2} />
     </span>
   );
@@ -140,10 +172,10 @@ export function KitIcon({ category, size = 16 }: { category: string; size?: numb
  */
 export function DeliverableSummary({ counts, ratio, compact = false }: { counts: DeliverableCounts; ratio: number; compact?: boolean }) {
   return (
-    <div style={{ minWidth: 150 }}>
+    <div className="min-w-[150px]">
       <ProgressBar ratio={ratio} label={`${counts.delivered}/${counts.total} delivered`} />
       {/* One line in table cells; free to wrap in narrow tiles. */}
-      <div className={`cell-sub ${compact ? "nowrap" : ""}`}>
+      <div className={`text-xs text-base-content/60 ${compact ? "whitespace-nowrap" : ""}`}>
         {compact ? `${counts.inProgress} in progress · ${counts.notStarted} not started` : <CountsLine counts={counts} />}
       </div>
     </div>
@@ -153,8 +185,8 @@ export function DeliverableSummary({ counts, ratio, compact = false }: { counts:
 export function CountsLine({ counts }: { counts: DeliverableCounts }) {
   return (
     <>
-      <span className="tone-green">{counts.delivered} delivered</span> · <span className="tone-blue">{counts.inProgress} in progress</span> ·{" "}
-      <span className="muted">{counts.notStarted} not started</span>
+      <span className="text-success">{counts.delivered} delivered</span> · <span className="text-info">{counts.inProgress} in progress</span> ·{" "}
+      <span className="text-base-content/60">{counts.notStarted} not started</span>
     </>
   );
 }
@@ -170,10 +202,13 @@ export function countdown(day: string, done = false): { label: string; tone: "re
   return { label: `D-${diff}`, tone: diff <= 7 ? "amber" : "grey" };
 }
 
+const COUNTDOWN_TONE = { red: "badge-error", amber: "badge-warning", green: "badge-success", grey: "border-base-content/30 text-base-content/70" } as const;
+
+/** daisyUI outline badge in slate type. */
 export function Countdown({ day, done = false }: { day: string; done?: boolean }) {
   const cd = countdown(day, done);
   return (
-    <span className={`countdown tone-${cd.tone}`} title={done ? "Delivered" : relativeDue(day)}>
+    <span className={`badge badge-outline badge-sm whitespace-nowrap font-mono font-semibold ${COUNTDOWN_TONE[cd.tone]}`} title={done ? "Delivered" : relativeDue(day)}>
       {cd.label}
     </span>
   );
@@ -183,18 +218,26 @@ export function Countdown({ day, done = false }: { day: string; done?: boolean }
 
 const RAIL = ["Planning", "Pre-production", "Production", "Post-production", "Delivered"] as const;
 
-/** Where a production is in its life, read from the project status. "On hold" is shown, not placed. */
+/**
+ * Where a production is in its life, read from the project status, on daisyUI steps.
+ * Reached stages fill with lime; "On hold" is shown beside the rail, not placed on it.
+ */
 export function StageRail({ status }: { status: Project["status"] }) {
   const at = RAIL.indexOf(status as (typeof RAIL)[number]);
   return (
-    <ol className="stage-rail" aria-label={`Production stage: ${status}`}>
-      {RAIL.map((stage, i) => (
-        <li key={stage} className={i < at ? "past" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>
-          <span className="rail-dot" aria-hidden="true" />
-          <span className="rail-label">{stage}</span>
-        </li>
-      ))}
-      {status === "On hold" && <li className="on-hold">On hold</li>}
-    </ol>
+    <div className="flex items-center gap-3 overflow-x-auto rounded-box border border-base-300 bg-base-200 px-4 py-3">
+      <ul className="steps steps-horizontal w-full min-w-[560px] font-mono text-[11px] uppercase tracking-wider" aria-label={`Production stage: ${status}`}>
+        {RAIL.map((stage, i) => (
+          <li
+            key={stage}
+            aria-current={i === at ? "step" : undefined}
+            className={`step ${i <= at ? "step-primary" : ""} ${i === at ? "font-semibold text-base-content" : i < at ? "text-base-content/60" : "text-base-content/40"}`}
+          >
+            {stage}
+          </li>
+        ))}
+      </ul>
+      {status === "On hold" && <span className="badge badge-soft badge-error badge-sm">On hold</span>}
+    </div>
   );
 }

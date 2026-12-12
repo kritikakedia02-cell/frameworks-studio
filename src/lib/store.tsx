@@ -117,9 +117,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <StoreContext.Provider value={store}>
-      {ready ? children : <p className="loading">Loading studio data…</p>}
-      <div className="toast-region" role="status" aria-live="polite">
-        {toast && <div key={toast.id} className="toast">{toast.text}</div>}
+      {ready ? (
+        children
+      ) : (
+        <p className="flex items-center gap-3 p-8 text-base-content/60">
+          <span className="loading loading-spinner loading-sm" aria-hidden="true" /> Loading studio data…
+        </p>
+      )}
+      {/* daisyUI toast + alert. The region stays mounted so screen readers hear each update. */}
+      <div className="toast toast-end toast-bottom z-50" role="status" aria-live="polite">
+        {toast && (
+          <div key={toast.id} className="alert border border-base-300 bg-base-content py-2.5 font-medium text-base-100 shadow-lg">
+            {toast.text}
+          </div>
+        )}
       </div>
     </StoreContext.Provider>
   );
