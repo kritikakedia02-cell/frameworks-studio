@@ -4,7 +4,7 @@ import { SlateStripe } from "@/components/brand";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 
-export const metadata: Metadata = { title: "Terms · Creative Studio OS" };
+export const metadata: Metadata = { title: "Terms · INHALT" };
 
 /** Placeholder: no content exists yet, and none is invented. */
 export default function TermsPage() {

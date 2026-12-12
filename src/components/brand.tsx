@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 /**
- * The Creative Studio OS mark: a clapperboard on a lime tile, with striped arm and band.
+ * The INHALT mark: a clapperboard on a lime tile, with striped arm and band.
  * It is the only place the stripe sits on lime; elsewhere the stripe is a thin accent band.
  */
 export function BrandMark({ size = 32 }: { size?: number }) {
@@ -9,7 +9,7 @@ export function BrandMark({ size = 32 }: { size?: number }) {
   const arm = `${id}-arm`;
   const band = `${id}-band`;
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="Creative Studio OS">
+    <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="INHALT">
       <defs>
         <clipPath id={arm}>
           <rect x="7" y="8" width="18" height="4" rx="1" />

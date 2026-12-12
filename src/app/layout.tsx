@@ -7,7 +7,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
-  title: "Creative Studio OS · FrameWorks Studio",
+  title: "INHALT",
   description: "Creative work. Operational clarity. Projects, people, production and profitability for video production studios.",
 };
 

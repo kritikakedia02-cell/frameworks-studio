@@ -1,5 +1,5 @@
 /**
- * Creative Studio OS class recipes: daisyUI components plus the Tailwind utilities that make them ours.
+ * INHALT class recipes: daisyUI components plus the Tailwind utilities that make them ours.
  * One place, so every screen's cards, tables and controls look the same and change together.
  */
 

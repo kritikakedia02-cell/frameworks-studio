@@ -5,11 +5,10 @@ import { BrandMark } from "@/components/brand";
 export function SiteNav() {
   return (
     <header className="navbar sticky top-0 z-20 gap-5 border-b border-base-300 bg-base-100/85 px-4 backdrop-blur md:px-8">
-      <Link href="/" className="flex items-center gap-3 text-base-content no-underline" aria-label="FrameWorks Studio home">
+      <Link href="/" className="flex items-center gap-3 text-base-content no-underline" aria-label="INHALT home">
         <BrandMark size={32} />
         <span className="flex flex-col">
-          <span className="font-bold tracking-tight">FrameWorks Studio</span>
-          <span className="font-mono text-[11px] tracking-wide text-base-content/60">Creative Studio OS</span>
+          <span className="font-bold tracking-tight">INHALT</span>
         </span>
       </Link>
       <nav aria-label="Site" className="ml-4 hidden gap-5 md:flex">

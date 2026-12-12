@@ -21,7 +21,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 
 export const metadata: Metadata = {
-  title: "Creative Studio OS · Run your studio, not the chaos behind it",
+  title: "INHALT · Run your studio, not the chaos behind it",
   description: "Manage projects, people, production schedules and profitability, all from one workspace. Built for video production studios.",
 };
 

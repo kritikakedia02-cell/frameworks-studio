@@ -44,7 +44,8 @@ export function ShellNav() {
       <div className="stripe h-1" aria-hidden="true" />
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2.5 lg:px-8">
         <Link href="/studio" className="flex items-center gap-2.5 font-medium tracking-tight">
-          <BrandMark size={28} /> {org.name}
+          <BrandMark size={28} /> INHALT
+          <span className="hidden text-[13px] font-normal text-base-content/55 sm:inline">{org.name}</span>
         </Link>
         <nav aria-label="Main" className="order-last -mx-1 flex w-full items-center gap-0.5 md:order-none md:mx-0 md:w-auto">
           {MAIN.map((item) => (

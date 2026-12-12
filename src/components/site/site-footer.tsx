@@ -7,8 +7,8 @@ export function SiteFooter() {
       <div className="flex items-center gap-3">
         <BrandMark size={28} />
         <div>
-          <div className="font-bold tracking-tight">FrameWorks Studio</div>
-          <div className="text-xs text-base-content/60">Creative Studio OS · Creative work. Operational clarity.</div>
+          <div className="font-bold tracking-tight">INHALT</div>
+          <div className="text-xs text-base-content/60">Creative work. Operational clarity.</div>
         </div>
       </div>
       <nav aria-label="Footer" className="flex flex-wrap items-center gap-5 text-base-content/60">

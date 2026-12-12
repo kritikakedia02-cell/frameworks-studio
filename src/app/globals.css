@@ -1,11 +1,11 @@
 /* =========================================================
-   Foundation: Tailwind CSS v4 + daisyUI 5 with the Creative Studio OS theme.
+   Foundation: Tailwind CSS v4 + daisyUI 5 with the INHALT theme.
    daisyUI supplies components; the theme below supplies the brand.
    ========================================================= */
 
 @import "tailwindcss";
 
-/* Built-in daisyUI themes are off: Creative Studio OS has exactly one, dark-first. */
+/* Built-in daisyUI themes are off: INHALT has exactly one, dark-first. */
 @plugin "daisyui" {
   themes: false;
   logs: false;

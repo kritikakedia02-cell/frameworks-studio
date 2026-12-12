@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Clapperboard, Users, Wallet } from "lucide-react";
 import { BrandMark } from "@/components/brand";
 
-export const metadata: Metadata = { title: "Sign in · Creative Studio OS" };
+export const metadata: Metadata = { title: "Sign in · INHALT" };
 
 /**
  * Demo sign-in. The prototype has no accounts, so there is no email or password to collect:
@@ -18,7 +18,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <Image src="/hero.jpg" alt="" fill priority sizes="50vw" className="object-cover object-[65%_45%]" />
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(13,14,16,0.92)_0%,rgba(13,14,16,0.35)_55%,rgba(13,14,16,0.55)_100%)]" aria-hidden="true" />
         <div className="absolute inset-x-6 bottom-6 md:inset-x-12 md:bottom-12">
-          <div className="eyebrow text-primary">Creative Studio OS</div>
+          <div className="eyebrow text-primary">INHALT</div>
           <p className="mt-2 text-[22px] font-bold tracking-tight md:text-[30px]">Creative work. Operational clarity.</p>
         </div>
       </aside>
@@ -28,8 +28,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <Link href="/" className="flex items-center gap-3 text-base-content no-underline">
           <BrandMark size={32} />
           <span className="flex flex-col">
-            <span className="font-bold tracking-tight">FrameWorks Studio</span>
-            <span className="font-mono text-[11px] tracking-wide text-base-content/60">Creative Studio OS</span>
+            <span className="font-bold tracking-tight">INHALT</span>
           </span>
         </Link>
 

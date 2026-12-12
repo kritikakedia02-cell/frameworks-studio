@@ -1,4 +1,4 @@
-# FrameWorks Studio: operations prototype
+# INHALT: operations prototype
 
 A clickable prototype of an operations platform for small video production houses. It covers projects, deliverables, team and equipment, the shoot schedule, and project profitability. Agents answer questions, find problems and propose changes, and a person approves every change. Data lives in the browser (`localStorage`), and **Reset demo data** in the account menu restores the seed. It runs without an AI model or any keys; see [docs/ai-architecture.md](docs/ai-architecture.md) to connect one.
 
