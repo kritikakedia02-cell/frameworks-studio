@@ -18,7 +18,9 @@ import {
 export const STATUS_WEIGHT: Record<DeliverableStatus, number> = {
   "Not started": 0,
   "In progress": 0.4,
+  Editing: 0.6,
   "Client review": 0.75,
+  Approved: 0.9,
   Delivered: 1,
 };
 

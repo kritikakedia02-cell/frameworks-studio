@@ -14,8 +14,18 @@ export const PROJECT_STATUSES = [
 ] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
-export const DELIVERABLE_STATUSES = ["Not started", "In progress", "Client review", "Delivered"] as const;
+export const DELIVERABLE_STATUSES = ["Not started", "In progress", "Editing", "Client review", "Approved", "Delivered"] as const;
 export type DeliverableStatus = (typeof DELIVERABLE_STATUSES)[number];
+
+/**
+ * Statuses the team sets by hand while the work is in-house. Client review, Approved and Delivered
+ * are reached only through the review steps, so client approval cannot be skipped.
+ */
+export const WORK_STATUSES = ["Not started", "In progress", "Editing"] as const satisfies readonly DeliverableStatus[];
+
+export function isWorkStatus(status: DeliverableStatus): boolean {
+  return (WORK_STATUSES as readonly DeliverableStatus[]).includes(status);
+}
 
 export const APPROVALS = ["Not sent", "Pending", "Changes requested", "Approved"] as const;
 export type Approval = (typeof APPROVALS)[number];
