@@ -8,7 +8,7 @@ import { BOOKING_KINDS, type Booking, type BookingKind } from "@/lib/types";
 
 /**
  * Books people and kit for a project on a date range. Warns about double bookings
- * while the form is open, but still lets the owner save: a clash is sometimes intended.
+ * while the form is open, and still allows one (a clash is sometimes intended), but only with a reason.
  */
 export function BookingForm({ projectId, onDone }: { projectId?: string; onDone: () => void }) {
   const { db, addBooking } = useStore();
@@ -21,6 +21,7 @@ export function BookingForm({ projectId, onDone }: { projectId?: string; onDone:
   const [location, setLocation] = useState("");
   const [memberIds, setMemberIds] = useState<string[]>([]);
   const [equipmentIds, setEquipmentIds] = useState<string[]>([]);
+  const [reason, setReason] = useState("");
   const [error, setError] = useState("");
 
   const team = project(chosenProject)?.team.map((t) => t.memberId) ?? [];
@@ -40,7 +41,8 @@ export function BookingForm({ projectId, onDone }: { projectId?: string; onDone:
     if (!start || !end) return setError("Enter the start and end dates.");
     if (end < start) return setError("The end date must be on or after the start date.");
     if (memberIds.length === 0 && equipmentIds.length === 0) return setError("Select at least one person or one item of equipment.");
-    addBooking({ projectId: chosenProject, title: title.trim(), kind, start, end, location: location.trim(), memberIds, equipmentIds });
+    if (conflicts.length > 0 && !reason.trim()) return setError("Say why this double booking is OK. The reason is kept in the activity log.");
+    addBooking({ projectId: chosenProject, title: title.trim(), kind, start, end, location: location.trim(), memberIds, equipmentIds }, conflicts.length > 0 ? reason.trim() : undefined);
     onDone();
   }
 
@@ -117,6 +119,16 @@ export function BookingForm({ projectId, onDone }: { projectId?: string; onDone:
                 </li>
               ))}
             </ul>
+            <label className="mt-3 flex flex-col gap-1.5" htmlFor="booking-clash-reason">
+              <span className="text-xs font-medium">Reason for booking anyway</span>
+              <input
+                id="booking-clash-reason"
+                className="input input-sm w-full max-w-md"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g. Client moved the shoot; Kabir confirmed he can cover both"
+              />
+            </label>
           </div>
         </div>
       )}

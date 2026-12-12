@@ -5,7 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { deliverableCounts, projectFinancials, projectProgress } from "@/lib/calc";
 import { formatDate, formatDateTime, formatMoney, formatPercent, formatShortDate } from "@/lib/format";
 import { useLookups, useStore } from "@/lib/store";
-import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
+import { PROJECT_STATUSES, type Activity, type ProjectStatus } from "@/lib/types";
 import { Clapperboard, FileText, History, ListChecks, Users, Wallet } from "lucide-react";
 import { DeliverablesTable } from "@/components/deliverables-table";
 import { Countdown, DeliverableSummary, DeliverableThumb, ProjectThumb, StageRail, StageTrack } from "@/components/production";
@@ -285,14 +285,24 @@ export default function ProjectWorkspace() {
   );
 }
 
-function ActivityList({ items }: { items: { id: string; at: string; text: string }[] }) {
+/** Each entry says what changed, who changed it in which role, and why when a reason was given. */
+function ActivityList({ items }: { items: Activity[] }) {
+  const { member } = useLookups();
   if (items.length === 0) return <p className="p-4 text-base-content/60">No activity yet.</p>;
   return (
     <ul className="list">
       {items.map((a) => (
         <li key={a.id} className="list-row grid-cols-1 gap-1 rounded-none border-b border-base-300 last:border-b-0 sm:grid-cols-[140px_1fr]">
           <span className="text-xs tabular-nums text-base-content/60">{formatDateTime(a.at)}</span>
-          <span>{a.text}</span>
+          <div className="flex flex-col gap-0.5">
+            <span>{a.text}</span>
+            {a.actorId && (
+              <span className="text-xs text-base-content/60">
+                {member(a.actorId)?.name ?? "Unknown"} · {a.role}
+              </span>
+            )}
+            {a.reason && <span className="text-xs text-warning">Reason: {a.reason}</span>}
+          </div>
         </li>
       ))}
     </ul>
