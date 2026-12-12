@@ -105,9 +105,9 @@ export function DueDate({ day, done = false, relative = true }: { day: IsoDate; 
 /** A daisyUI stat in a card frame. `tone` colours the value: mint for good, red for bad. */
 export function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: React.ReactNode; tone?: "positive" | "negative" }) {
   return (
-    <div className="stat kpi rounded-box border border-base-300 bg-base-200 px-4 py-3">
+    <div className="stat kpi rounded-box border border-white/[0.06] bg-linear-to-b from-base-200 to-[#151719] px-4 py-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
       <div className="stat-title text-xs font-medium text-base-content/60">{label}</div>
-      <div className={`stat-value text-2xl font-semibold tabular-nums ${tone === "positive" ? "text-success" : tone === "negative" ? "text-error" : ""}`}>
+      <div className={`stat-value mt-1 text-2xl font-light tracking-tight tabular-nums ${tone === "positive" ? "text-success" : tone === "negative" ? "text-error" : ""}`}>
         {value}
       </div>
       {sub && <div className="stat-desc whitespace-normal text-xs text-base-content/60">{sub}</div>}
@@ -131,12 +131,12 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-6 pb-2">
       <div>
         {breadcrumb && <div className="breadcrumbs py-0 text-xs text-base-content/60">{breadcrumb}</div>}
-        {eyebrow && <div className="eyebrow mb-2">{eyebrow}</div>}
-        <h1 className="mb-1 text-[34px] font-bold leading-tight tracking-tight">{title}</h1>
-        {subtitle && <p className="text-base-content/60">{subtitle}</p>}
+        {eyebrow && <div className="eyebrow mb-3">{eyebrow}</div>}
+        <h1 className="mb-2 text-[44px] font-light leading-[1.05] tracking-[-0.03em] lg:text-[56px]">{title}</h1>
+        {subtitle && <p className="text-[15px] text-base-content/55">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -158,20 +158,20 @@ export function StatusStrip({ cells, label }: { cells: StatusCell[]; label: stri
   return (
     <section
       aria-label={label}
-      className="stats w-full grid-flow-row grid-cols-2 overflow-hidden rounded-box border border-base-300 bg-base-200 sm:grid-cols-3 xl:grid-flow-col xl:grid-cols-none"
+      className="stats w-full grid-flow-row grid-cols-2 overflow-hidden rounded-box border border-white/[0.06] bg-linear-to-b from-base-200 to-[#151719] shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_12px_32px_-16px_rgb(0_0_0/0.7)] sm:grid-cols-3 xl:grid-flow-col xl:grid-cols-none"
     >
       {cells.map((c) => {
         const body = (
           <>
             <span className="stat-title eyebrow">{c.label}</span>
-            <span className={`stat-value font-mono text-[26px] font-semibold ${c.tone ? STAT_TONE[c.tone] : ""}`}>{c.value}</span>
-            {c.sub && <span className="stat-desc whitespace-normal">{c.sub}</span>}
+            <span className={`stat-value mt-2 text-[44px] font-extralight leading-none tracking-tight tabular-nums ${c.tone ? STAT_TONE[c.tone] : ""}`}>{c.value}</span>
+            {c.sub && <span className="stat-desc mt-1.5 whitespace-normal">{c.sub}</span>}
           </>
         );
         return c.href ? (
-          <a key={c.label} href={c.href} className="stat px-4 py-3 text-base-content no-underline hover:bg-base-300">{body}</a>
+          <a key={c.label} href={c.href} className="stat px-6 py-5 text-base-content no-underline transition-colors hover:bg-white/[0.03]">{body}</a>
         ) : (
-          <div key={c.label} className="stat px-4 py-3">{body}</div>
+          <div key={c.label} className="stat px-6 py-5">{body}</div>
         );
       })}
     </section>
@@ -181,10 +181,10 @@ export function StatusStrip({ cells, label }: { cells: StatusCell[]; label: stri
 /** A numbered section head, like a reel or scene number on a slate. */
 export function SectionHead({ id, num, title, sub }: { id: string; num: string; title: string; sub?: React.ReactNode }) {
   return (
-    <div className="mt-3 flex items-baseline gap-3">
-      <span className="font-mono text-[13px] font-semibold text-primary" aria-hidden="true">{num}</span>
-      <h2 id={id} className="whitespace-nowrap text-[19px] font-semibold tracking-tight">{title}</h2>
-      {sub && <span className="text-xs text-base-content/60">{sub}</span>}
+    <div className="mt-8 flex items-baseline gap-4">
+      <span className="font-mono text-sm text-primary" aria-hidden="true">{num}</span>
+      <h2 id={id} className="whitespace-nowrap text-[28px] font-light tracking-[-0.02em]">{title}</h2>
+      {sub && <span className="text-[13px] text-base-content/50">{sub}</span>}
       <span className="h-px flex-1 self-center bg-base-300" aria-hidden="true" />
     </div>
   );

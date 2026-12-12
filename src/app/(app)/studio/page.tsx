@@ -494,10 +494,10 @@ export default function OverviewPage() {
       {/* ---------- 03 Business performance ---------- */}
       <section className="flex flex-col gap-4" aria-labelledby="business">
         <SectionHead id="business" num="03" title="Business performance" sub="Realized against forecast" />
-        <div className="grid gap-4 xl:grid-cols-[2fr_5fr]">
+        <div className="grid gap-6 2xl:grid-cols-[2fr_5fr]">
           <div>
             <h3 className="mb-2 text-[13px] font-semibold">Realized <span className={SUB}>· {deliveredCount} delivered {deliveredCount === 1 ? "project" : "projects"}</span></h3>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
               <Kpi label="Recognized revenue" value={formatMoney(totals.recognized)} sub="Contract value of delivered work" />
               <Kpi
                 label="Realized profit"
@@ -509,7 +509,7 @@ export default function OverviewPage() {
           </div>
           <div>
             <h3 className="mb-2 text-[13px] font-semibold">Forecast <span className={SUB}>· all {db.projects.length} projects</span></h3>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
               <Kpi label="Contracted revenue" value={formatMoney(totals.contract)} sub="Signed contract values" />
               <Kpi label="Current expenses" value={formatMoney(totals.actual)} sub="Recorded to date" />
               <Kpi label="Forecast expenses" value={formatMoney(totals.forecastExpenses)} sub="Expected at completion" />
