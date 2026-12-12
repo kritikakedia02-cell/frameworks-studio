@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { deliverableCounts, projectFinancials, projectProgress } from "@/lib/calc";
 import { formatDate, formatDateTime, formatMoney, formatPercent, formatShortDate } from "@/lib/format";
+import { useSession } from "@/lib/session";
 import { useLookups, useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
 import { Clapperboard, FileText, History, ListChecks, Users, Wallet } from "lucide-react";
+import { WorkspaceAgent, WorkspaceAgentTab } from "@/components/ai/workspace-agent";
 import { DeliverablesTable } from "@/components/deliverables-table";
 import { Countdown, DeliverableSummary, DeliverableThumb, ProjectThumb, StageRail, StageTrack } from "@/components/production";
 import { ProductionTimeline } from "@/components/timeline";
@@ -16,7 +18,7 @@ import { ExpensesTab } from "./expenses-tab";
 import { ScheduleTab } from "./schedule-tab";
 import { TeamTab } from "./team-tab";
 
-const TAB_IDS = ["overview", "deliverables", "team", "schedule", "expenses", "activity"] as const;
+const TAB_IDS = ["overview", "agent", "deliverables", "team", "schedule", "expenses", "activity"] as const;
 type TabId = (typeof TAB_IDS)[number];
 
 function tabFrom(value: string | null): TabId {
@@ -27,10 +29,13 @@ export default function ProjectWorkspace() {
   const { id } = useParams<{ id: string }>();
   const { db, setProjectStatus } = useStore();
   const { member } = useLookups();
+  const { can } = useSession();
+  const seesMoney = can("finance.view");
   const router = useRouter();
   // The tab lives in the URL, so other screens can link straight to it.
   const params = useSearchParams();
-  const tab = tabFrom(params.get("tab"));
+  const asked = tabFrom(params.get("tab"));
+  const tab = asked === "expenses" && !seesMoney ? "overview" : asked;
   const justCreated = params.has("created");
 
   const project = db.projects.find((p) => p.id === id);
@@ -76,6 +81,8 @@ export default function ProjectWorkspace() {
 
       <StageRail status={project.status} />
 
+      <WorkspaceAgent key={project.id} project={project} onOpen={() => setTab("agent")} />
+
       {justCreated && (
         <div className="alert alert-success alert-soft border border-success/40">
           <span>
@@ -101,7 +108,7 @@ export default function ProjectWorkspace() {
           <div className="kpi-value stat-value text-2xl font-semibold tabular-nums">{formatPercent(progress.ratio)}</div>
           <div className="stat-desc whitespace-normal text-xs text-base-content/60"><DeliverableSummary ratio={progress.ratio} counts={counts} /></div>
         </div>
-        <Kpi label="Contract value" value={formatMoney(f.contract)} sub={`Estimated budget ${formatMoney(f.estimated)}`} />
+        {seesMoney && <><Kpi label="Contract value" value={formatMoney(f.contract)} sub={`Estimated budget ${formatMoney(f.estimated)}`} />
         <Kpi
           label="Current expenses"
           value={formatMoney(f.actual)}
@@ -113,16 +120,17 @@ export default function ProjectWorkspace() {
           value={formatMoney(f.profit)}
           tone={f.profit < 0 ? "negative" : "positive"}
           sub={`${formatPercent(f.margin)} project margin · forecast ${formatMoney(f.forecastProfit)} (${formatPercent(f.forecastMargin)})`}
-        />
+        /></>}
       </section>
 
       <Tabs
         tabs={[
           { id: "overview", label: "Overview" },
+          { id: "agent", label: "Agent" },
           { id: "deliverables", label: "Deliverables", count: deliverables.length },
           { id: "team", label: "Team & resources", count: project.team.length },
           { id: "schedule", label: "Schedule", count: bookings.length },
-          { id: "expenses", label: "Expenses", count: expenses.length },
+          ...(seesMoney ? [{ id: "expenses" as const, label: "Expenses", count: expenses.length }] : []),
           { id: "activity", label: "Activity" },
         ]}
         active={tab}
@@ -184,7 +192,7 @@ export default function ProjectWorkspace() {
           </div>
 
           <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <section className="card overflow-hidden border border-base-300 bg-base-200">
+            {seesMoney && <section className="card overflow-hidden border border-base-300 bg-base-200">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3"><h2 className="inline-flex items-center gap-2 text-[15px] font-semibold [&>svg]:text-base-content/60"><Wallet size={16} strokeWidth={1.75} />Project finances</h2><button type="button" className="btn btn-neutral btn-xs" onClick={() => setTab("expenses")}>Record expense</button></div>
               <div className="p-4">
                 <dl className="grid grid-cols-1 gap-x-5 gap-y-2 sm:grid-cols-[max-content_1fr] [&>dt]:text-base-content/60 tabular-nums">
@@ -207,7 +215,7 @@ export default function ProjectWorkspace() {
                 <h3 className="mb-1 mt-4 text-[13px] font-semibold">Budget utilization</h3>
                 <ProgressBar ratio={f.budgetUsed} tone={f.budgetUsed > 1 ? "over" : undefined} />
               </div>
-            </section>
+            </section>}
 
             <section className="card overflow-hidden border border-base-300 bg-base-200">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
@@ -271,6 +279,7 @@ export default function ProjectWorkspace() {
         </section>
       )}
 
+      {tab === "agent" && <WorkspaceAgentTab project={project} />}
       {tab === "team" && <TeamTab project={project} bookings={bookings} onSchedule={() => setTab("schedule")} />}
       {tab === "schedule" && <ScheduleTab project={project} bookings={bookings} />}
       {tab === "expenses" && <ExpensesTab project={project} expenses={expenses} />}

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatMoney, formatPercent, rupeesToPaise, TODAY } from "@/lib/format";
+import { RULE, ruleValue } from "@/lib/ai/learning";
+import { useAi } from "@/lib/ai/store";
 import { useStore } from "@/lib/store";
 import { PageHeader } from "@/components/ui";
 
@@ -96,10 +98,15 @@ function validate(d: Draft): Errors {
 
 export default function NewProjectPage() {
   const { db, createProject } = useStore();
+  const { ai } = useAi();
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState(false);
+  /** The budget after the studio's buffer was applied, so it is not offered twice. */
+  const [buffered, setBuffered] = useState<number | null>(null);
+  const buffer = ruleValue(ai, RULE.budgetBuffer);
+  const withBuffer = Math.round((Number(draft.estimatedBudget) * (100 + (buffer ?? 0))) / 100);
 
   function set<K extends keyof Draft>(key: K, value: Draft[K]) {
     const next = { ...draft, [key]: value };
@@ -238,6 +245,14 @@ export default function NewProjectPage() {
                   "Enter both amounts to see the planned profit."
                 )}
               </p>
+              {buffer !== undefined && budget > 0 && budget !== buffered && (
+                <p className="col-span-full flex flex-wrap items-center gap-3 text-xs text-base-content/60">
+                  Your studio rule adds {buffer}% to new budgets, because finished projects ran over.
+                  <button type="button" className="btn btn-neutral btn-xs" onClick={() => { set("estimatedBudget", String(withBuffer)); setBuffered(withBuffer); }}>
+                    Use {formatMoney(withBuffer * 100)}
+                  </button>
+                </p>
+              )}
             </div>
           </section>
 

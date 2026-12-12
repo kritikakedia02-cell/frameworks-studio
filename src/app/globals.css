@@ -124,3 +124,24 @@
 .btn-neutral:hover {
   --btn-bg: rgb(255 255 255 / 0.08);
 }
+
+/* Agent output settles in. Map lines fade in when the focus changes. */
+@keyframes agent-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes map-draw {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agent-in {
+    animation: agent-in 0.28s ease-out;
+  }
+  .map-draw {
+    animation: map-draw 0.5s ease-out;
+  }
+}

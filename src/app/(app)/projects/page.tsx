@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deliverableCounts, isOverdue, projectFinancials, projectProgress } from "@/lib/calc";
 import { addDays, formatMoney, formatPercent, TODAY } from "@/lib/format";
+import { useSession } from "@/lib/session";
 import { useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
 import { DueDate, Icon, PageHeader, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
@@ -15,6 +16,8 @@ type DeadlineFilter = "all" | "30" | "overdue";
 
 export default function ProjectsPage() {
   const { db } = useStore();
+  const { can } = useSession();
+  const seesMoney = can("finance.view");
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<ProjectStatus | "all" | "active">("all");
@@ -43,9 +46,11 @@ export default function ProjectsPage() {
         title="Projects"
         subtitle={`${db.projects.length} client productions, from brief to delivery.`}
         actions={
-          <Link href="/projects/new" className="btn btn-primary">
-            <Icon name="plus" size={16} /> New project
-          </Link>
+          can("ops.write") && (
+            <Link href="/projects/new" className="btn btn-primary">
+              <Icon name="plus" size={16} /> New project
+            </Link>
+          )
         }
       />
 
@@ -95,9 +100,13 @@ export default function ProjectsPage() {
                 <th>Stage</th>
                 <th>Deadline</th>
                 <th>Deliverables</th>
-                <th className="text-right">Contract value</th>
-                <th>Budget utilization</th>
-                <th className="text-right" title="Current profit before overheads ÷ contract value">Project margin</th>
+                {seesMoney && (
+                  <>
+                    <th className="text-right">Contract value</th>
+                    <th>Budget utilization</th>
+                    <th className="text-right" title="Current profit before overheads ÷ contract value">Project margin</th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -125,12 +134,16 @@ export default function ProjectsPage() {
                       </div>
                     </td>
                     <td><DeliverableSummary ratio={prog.ratio} counts={deliverableCounts(db.deliverables.filter((d) => d.projectId === p.id))} compact /></td>
-                    <td className="text-right tabular-nums">{formatMoney(p.contractValue)}</td>
-                    <td>
-                      <ProgressBar ratio={f.budgetUsed} tone={f.overrun > 0 ? "over" : undefined} />
-                      {f.overrun > 0 && <Pill tone="red">Over budget by {formatMoney(f.overrun)}</Pill>}
-                    </td>
-                    <td className={`text-right tabular-nums ${f.profit < 0 ? "text-error" : ""}`}>{formatPercent(f.margin)}</td>
+                    {seesMoney && (
+                      <>
+                        <td className="text-right tabular-nums">{formatMoney(p.contractValue)}</td>
+                        <td>
+                          <ProgressBar ratio={f.budgetUsed} tone={f.overrun > 0 ? "over" : undefined} />
+                          {f.overrun > 0 && <Pill tone="red">Over budget by {formatMoney(f.overrun)}</Pill>}
+                        </td>
+                        <td className={`text-right tabular-nums ${f.profit < 0 ? "text-error" : ""}`}>{formatPercent(f.margin)}</td>
+                      </>
+                    )}
                   </tr>
                 );
               })}
@@ -143,10 +156,10 @@ export default function ProjectsPage() {
           )}
         </div>
       </section>
-      <p className={SUB}>
+      {seesMoney && <p className={SUB}>
         Project margin = (contract value − current expenses) ÷ contract value, before overheads. Open projects will spend more, so see{" "}
         <Link href="/financials" className="link">Financials</Link> for the forecast.
-      </p>
+      </p>}
     </div>
   );
 }

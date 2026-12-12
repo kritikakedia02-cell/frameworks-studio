@@ -1,12 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useReducer, useState, useSyncExternalStore } from "react";
-import { reducer, type Action, type DeliverableStep, type NewProject } from "./reducer";
-import { seedDb } from "./seed";
+import { createContext, useContext, useEffect, useMemo, useReducer, useState } from "react";
+import { reducer, type Action, type Change, type DeliverableStep, type NewProject } from "./reducer";
+import type { Org } from "./orgs";
+import { capabilityFor, visibleDb, whoCan } from "./roles";
+import { useSession } from "./session";
 import type { Booking, Db, Deliverable, Expense, ProjectStatus } from "./types";
-
-// v2: Urban Plant became seeded data. A new key stops browsers from showing the old seed.
-const STORAGE_KEY = "frameworks-studio-v2";
 
 const TOAST: Record<Action["type"], string> = {
   createProject: "Project created.",
@@ -17,6 +16,7 @@ const TOAST: Record<Action["type"], string> = {
   assignMember: "Team member assigned.",
   unassignMember: "Team member removed from the project.",
   addBooking: "Booking added to the schedule.",
+  updateBooking: "Booking updated.",
   removeBooking: "Booking removed from the schedule.",
   addExpense: "Expense recorded.",
   removeExpense: "Expense removed.",
@@ -24,26 +24,26 @@ const TOAST: Record<Action["type"], string> = {
   replace: "Demo data reset.",
 };
 
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-
-const noop = () => () => {};
-
-function newId(prefix: string): string {
+export function newId(prefix: string): string {
   return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 }
 
-function load(): Db {
+function load(org: Org): Db {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(org.dbKey);
     if (saved) return JSON.parse(saved) as Db;
   } catch {
     // Storage can be blocked or hold old data. The demo falls back to the seed.
   }
-  return seedDb();
+  return org.seed();
 }
 
 interface Store {
+  /** What this role may read. Money is already removed for roles that cannot see it. */
   db: Db;
+  /** Runs one change if the role allows it. Returns false, with a message, when it does not. */
+  apply(change: Change): boolean;
+  notify(text: string): void;
   createProject(project: Omit<NewProject, "id">): string;
   setProjectStatus(projectId: string, status: ProjectStatus): void;
   addDeliverable(d: Omit<Deliverable, "id" | "status" | "approval" | "revisions">): void;
@@ -56,24 +56,25 @@ interface Store {
   addExpense(expense: Omit<Expense, "id">): void;
   removeExpense(id: string): void;
   toggleMaintenance(equipmentId: string): void;
-  resetDemo(): void;
+  resetDemo(): boolean;
 }
 
 const StoreContext = createContext<Store | null>(null);
 
+/** One organisation's records. Mount it with `key={org.id}` so a switch starts from that organisation's data. */
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  // On the server and during hydration `ready` is false and nothing reads `db`, so loading
-  // saved data in the initializer cannot cause a hydration mismatch.
-  const [db, dispatch] = useReducer(reducer, undefined, () => (typeof window === "undefined" ? seedDb() : load()));
-  const ready = useSyncExternalStore(noop, () => true, () => false);
+  // SessionProvider renders this in the browser only, so reading saved data here cannot cause a hydration mismatch.
+  const { org, role, can } = useSession();
+  const [allData, dispatch] = useReducer(reducer, org, load);
+  const db = useMemo(() => visibleDb(allData, role), [allData, role]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      localStorage.setItem(org.dbKey, JSON.stringify(allData));
     } catch {
       // Private windows can refuse storage. Changes still hold for this tab.
     }
-  }, [db]);
+  }, [allData, org.dbKey]);
 
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   useEffect(() => {
@@ -83,13 +84,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [toast]);
   const notify = (text: string) => setToast({ id: Date.now(), text });
 
-  const send = (action: DistributiveOmit<Action, "at">) => {
+  const send = (action: Change): boolean => {
+    const needed = capabilityFor(action.type);
+    if (!can(needed)) {
+      notify(`Your role cannot do this. Ask ${whoCan(needed)}.`);
+      return false;
+    }
     dispatch({ ...action, at: new Date().toISOString() } as Action);
     notify(TOAST[action.type]);
+    return true;
   };
 
   const store: Store = {
     db,
+    apply: send,
+    notify,
     createProject(project) {
       const id = newId("p");
       send({ type: "createProject", project: { ...project, id } });
@@ -105,25 +114,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     removeBooking: (id) => send({ type: "removeBooking", id }),
     addExpense: (expense) => send({ type: "addExpense", expense: { ...expense, id: newId("x") } }),
     removeExpense: (id) => send({ type: "removeExpense", id }),
-    toggleMaintenance: (equipmentId) => {
-      dispatch({ type: "toggleMaintenance", equipmentId });
-      notify(TOAST.toggleMaintenance);
-    },
-    resetDemo: () => {
-      dispatch({ type: "replace", db: seedDb() });
-      notify(TOAST.replace);
-    },
+    toggleMaintenance: (equipmentId) => send({ type: "toggleMaintenance", equipmentId }),
+    resetDemo: () => send({ type: "replace", db: org.seed() }),
   };
 
   return (
     <StoreContext.Provider value={store}>
-      {ready ? (
-        children
-      ) : (
-        <p className="flex items-center gap-3 p-8 text-base-content/60">
-          <span className="loading loading-spinner loading-sm" aria-hidden="true" /> Loading studio data…
-        </p>
-      )}
+      {children}
       {/* daisyUI toast + alert. The region stays mounted so screen readers hear each update. */}
       <div className="toast toast-end toast-bottom z-50" role="status" aria-live="polite">
         {toast && (

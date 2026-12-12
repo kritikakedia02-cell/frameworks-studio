@@ -1,6 +1,6 @@
 # FrameWorks Studio: operations prototype
 
-A clickable prototype of an operations platform for small video production houses. It covers projects, deliverables, team and equipment, the shoot schedule, and project profitability. It has no backend. Data lives in the browser (`localStorage`), and **Reset demo data** in the sidebar restores the seed.
+A clickable prototype of an operations platform for small video production houses. It covers projects, deliverables, team and equipment, the shoot schedule, and project profitability. Agents answer questions, find problems and propose changes, and a person approves every change. Data lives in the browser (`localStorage`), and **Reset demo data** in the account menu restores the seed. It runs without an AI model or any keys; see [docs/ai-architecture.md](docs/ai-architecture.md) to connect one.
 
 ```bash
 npm install
@@ -9,7 +9,7 @@ npm test           # journey and financial-consistency tests
 npm run build
 ```
 
-Routes: `/` is the public landing page, `/signin` the demo sign-in (no accounts: it opens the demo workspace), and `/studio` the Studio Overview. The app screens keep their paths: `/projects`, `/deliverables`, `/schedule`, `/resources`, `/financials`. `/contact`, `/privacy` and `/terms` are placeholders.
+Routes: `/` is the public landing page, `/signin` the demo sign-in (no accounts: it opens the demo workspace), and `/studio` the Command screen. `/map` shows how records connect, `/workflows` what the studio has learned, and `/activity` everything the agents did. The earlier Studio Overview is at `/overview`. The other screens keep their paths: `/projects`, `/deliverables`, `/schedule`, `/resources`, `/financials`. `/contact`, `/privacy` and `/terms` are placeholders.
 
 Pricing on the landing page is indicative prototype pricing; nothing is billed. Showcase images in `public/showcase/` are screenshots of this app with its demo data. The hero photo is by Jakob Owens on Unsplash (Unsplash License).
 
@@ -17,11 +17,22 @@ The demo date is pinned to **11 Dec 2026** (`src/lib/format.ts`, `TODAY`). Seede
 
 ## Demo script
 
+### Part 0: the agents
+
+1. **Command.** The clash on 15 Dec is first, with a fix ready. Choose **Approve** and it is gone from the list and the schedule.
+2. **Hand over work.** Type `Book a shoot for Lumen on 8 Jan with Kabir and the FX3`. Open **How this was worked out** to see each agent's check, then approve.
+3. **Map.** Choose a project to see what it touches. Confirm a dashed connection under **to verify**.
+4. **Workspace agent.** Open a project, then its **Agent** tab. Give it something to remember.
+5. **Workflows.** Approve the 6% budget buffer. New project now suggests it.
+6. **Roles.** Switch to Crew in the account menu. Money disappears and approvals are refused.
+
+After step 1, Part 2 step 4 below still shows a warning for 15 Dec, because of the Brew & Co. shoot.
+
 ### Part 1: Urban Plant, the primary project (pre-loaded)
 
 Monthly Video Production (FW-106): ₹2,00,000 contract, five promotional videos, ₹1,20,000 actual expenses, ₹80,000 current profit before overheads, 40% margin.
 
-1. **Overview.** Urban Plant appears in Needs attention (92% of budget used, client changes on one video) and in Upcoming deliverables.
+1. **Overview** (Records → Studio overview). Urban Plant appears in Needs attention (92% of budget used, client changes on one video) and in Upcoming deliverables.
 2. **Project workspace.** Projects → Monthly Video Production. Deliverables show one delivered, one in client review, one with client changes. Team, Schedule, Expenses and Activity tabs hold its history.
 3. **Financials.** Its row reads ₹2,00,000 contracted, ₹1,20,000 actual, ₹80,000 (40%) current profit and ₹70,000 (35%) forecast profit. Revenue is not recognized yet, because the project is not delivered.
 4. **Overrun.** The banner names Wedding Season Ads as over budget by ₹15,000. Choose **Over-budget projects** in the scope menu. Location is 30% of its spend, against about 18% on other projects.

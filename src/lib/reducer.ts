@@ -40,11 +40,17 @@ export type Action =
   | { type: "assignMember"; at: string; projectId: string; memberId: string; role: string }
   | { type: "unassignMember"; at: string; projectId: string; memberId: string }
   | { type: "addBooking"; at: string; booking: Booking }
+  | { type: "updateBooking"; at: string; id: string; patch: Partial<Pick<Booking, "start" | "end" | "memberIds" | "equipmentIds">> }
   | { type: "removeBooking"; at: string; id: string }
   | { type: "addExpense"; at: string; expense: Expense }
   | { type: "removeExpense"; at: string; id: string }
   | { type: "toggleMaintenance"; equipmentId: string }
   | { type: "replace"; db: Db };
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+/** A data change without its timestamp: what a screen or an approved agent proposal asks the store to do. */
+export type Change = DistributiveOmit<Action, "at">;
 
 function nextCode(projects: Project[]): string {
   const highest = projects.reduce((max, p) => Math.max(max, Number(p.code.replace(/\D/g, "")) || 0), 100);
@@ -173,6 +179,16 @@ export function reducer(db: Db, action: Action): Db {
       const b = action.booking;
       const span = b.start === b.end ? b.start : `${b.start} to ${b.end}`;
       return log({ ...db, bookings: [...db.bookings, b] }, b.projectId, action.at, `${b.kind} scheduled: ${b.title} (${span})`);
+    }
+
+    case "updateBooking": {
+      const before = db.bookings.find((x) => x.id === action.id);
+      if (!before) return db;
+      const after: Booking = { ...before, ...action.patch };
+      const bookings = db.bookings.map((x) => (x.id === action.id ? after : x));
+      const span = after.start === after.end ? after.start : `${after.start} to ${after.end}`;
+      const moved = after.start !== before.start || after.end !== before.end;
+      return log({ ...db, bookings }, before.projectId, action.at, moved ? `Booking moved: ${before.title} (${span})` : `Booking updated: ${before.title}`);
     }
 
     case "removeBooking": {
