@@ -3,18 +3,22 @@
  * One place, so every screen's cards, tables and controls look the same and change together.
  */
 
-/** Page column: centred, 1240px wide, 20px between sections. */
-export const PAGE = "mx-auto flex max-w-[1240px] flex-col gap-5";
+/** Page column: centred, 1320px wide, 32px between sections so each block has room. */
+export const PAGE = "mx-auto flex max-w-[1320px] flex-col gap-8";
 
-/** Cards: Elevated Graphite on the Deep Black page, 1px Slate edge, no shadow. */
-export const CARD = "card overflow-hidden border border-base-300 bg-base-200";
-export const CARD_HEAD = "flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3";
-export const CARD_TITLE = "text-[15px] font-semibold";
-export const CARD_BODY = "p-4";
+/**
+ * Cards: Elevated Graphite lifted off the Deep Black page. A faint top-down gradient, a hairline highlight
+ * on the top edge and a soft drop shadow give depth; the header sits on the card with no dividing rule.
+ */
+export const CARD =
+  "card overflow-hidden border border-white/[0.06] bg-linear-to-b from-base-200 to-[#151719] shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_1px_2px_rgb(0_0_0/0.4),0_12px_32px_-16px_rgb(0_0_0/0.7)]";
+export const CARD_HEAD = "flex flex-wrap items-center justify-between gap-3 px-6 pb-3 pt-5";
+export const CARD_TITLE = "text-base font-medium tracking-tight";
+export const CARD_BODY = "px-6 pb-6 pt-2";
 
-/** Tables: compact rows, Slate header, hover on clickable rows. */
+/** Tables: compact rows, a faint header band, hover on clickable rows. */
 export const TABLE = "table table-sm";
-export const THEAD = "bg-base-300 text-base-content/60";
+export const THEAD = "bg-white/[0.025] text-base-content/50";
 export const ROW_LINK = "cursor-pointer hover:bg-base-300";
 
 /** Controls. daisyUI sizes them; the small size keeps forms and filters dense. */

@@ -5,9 +5,9 @@ import { StoreProvider } from "@/lib/store";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <StoreProvider>
-      <div className="grid min-h-screen bg-base-100 lg:grid-cols-[232px_minmax(0,1fr)]">
+      <div className="grid min-h-screen bg-base-100 lg:grid-cols-[232px_minmax(0,1fr)] 2xl:grid-cols-[256px_minmax(0,1fr)]">
         <Sidebar />
-        <main className="min-w-0 px-4 pb-10 pt-5 lg:px-8 lg:pt-7">{children}</main>
+        <main className="min-w-0 px-4 pb-16 pt-6 lg:px-8 lg:pt-10 2xl:px-12">{children}</main>
       </div>
     </StoreProvider>
   );

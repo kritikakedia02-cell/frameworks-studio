@@ -45,10 +45,10 @@
   --color-error: #f08a7e;
   --color-error-content: #0d0e10;
 
-  /* Shape: 8px fields and chips, 10px boxes. Flat: no 3D depth, no noise. */
+  /* Shape: 8px fields and chips, 14px boxes. Depth comes from the card recipe in ds.ts, not daisyUI's 3D effect. */
   --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
-  --radius-box: 0.625rem;
+  --radius-box: 0.875rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
@@ -101,4 +101,26 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+}
+
+/*
+ * Buttons: pill-shaped and medium weight. Primary carries a soft lime glow; neutral is a quiet glass edge.
+ * Unlayered on purpose: daisyUI's button layer outranks @layer components. It sets each corner from
+ * --radius-field and the shadow from --btn-shadow, so those are the variables to set.
+ */
+.btn {
+  --radius-field: 9999px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.btn-primary {
+  --btn-shadow: 0 0 0 1px color-mix(in oklab, var(--color-primary) 35%, transparent),
+    0 10px 28px -10px color-mix(in oklab, var(--color-primary) 60%, transparent);
+}
+.btn-neutral {
+  --btn-bg: rgb(255 255 255 / 0.04);
+  --btn-border: rgb(255 255 255 / 0.1);
+}
+.btn-neutral:hover {
+  --btn-bg: rgb(255 255 255 / 0.08);
 }
