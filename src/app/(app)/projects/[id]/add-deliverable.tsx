@@ -13,8 +13,8 @@ export function AddDeliverable({ projectId, deadline }: { projectId: string; dea
 
   if (!open) {
     return (
-      <div className="card-body" style={{ paddingBottom: 0 }}>
-        <button type="button" onClick={() => setOpen(true)}>Add deliverable</button>
+      <div className="px-4 pt-4">
+        <button type="button" className="btn btn-neutral btn-sm border-base-300" onClick={() => setOpen(true)}>Add deliverable</button>
       </div>
     );
   }
@@ -30,27 +30,27 @@ export function AddDeliverable({ projectId, deadline }: { projectId: string; dea
   }
 
   return (
-    <form className="inline-form" onSubmit={submit} noValidate>
-      <label className="field">
-        <span>Deliverable</span>
-        <input value={name} placeholder="e.g. Behind-the-scenes reel" onChange={(e) => setName(e.target.value)} />
+    <form className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] items-end gap-3 border-b border-base-300 bg-base-300/60 p-4" onSubmit={submit} noValidate>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-xs font-medium text-base-content/60">Deliverable</span>
+        <input className="input input-sm w-full" value={name} placeholder="e.g. Behind-the-scenes reel" onChange={(e) => setName(e.target.value)} />
       </label>
-      <label className="field">
-        <span>Due date</span>
-        <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+      <label className="flex flex-col gap-1.5">
+        <span className="text-xs font-medium text-base-content/60">Due date</span>
+        <input className="input input-sm w-full" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
       </label>
-      <label className="field">
-        <span>Owner</span>
-        <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-xs font-medium text-base-content/60">Owner</span>
+        <select className="select select-sm w-full" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
           <option value="">Unassigned</option>
           {db.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
       </label>
-      <div className="toolbar">
-        <button type="submit" className="primary">Add</button>
-        <button type="button" className="ghost" onClick={() => setOpen(false)}>Cancel</button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="submit" className="btn btn-primary btn-sm">Add</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>Cancel</button>
       </div>
-      {error && <span className="field-error wide" role="alert">{error}</span>}
+      {error && <span className="text-xs text-error col-span-full" role="alert">{error}</span>}
     </form>
   );
 }

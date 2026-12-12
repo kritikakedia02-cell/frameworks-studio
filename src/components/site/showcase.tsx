@@ -67,23 +67,31 @@ export function Showcase() {
   const [active, setActive] = useState<(typeof VIEWS)[number]["id"]>("overview");
   const view = VIEWS.find((v) => v.id === active)!;
   return (
-    <div className="showcase">
-      <div className="showcase-tabs" role="tablist" aria-label="Product screens">
+    <div>
+      {/* `showcase-tabs` and `showcase-frame` are hooks for the end-to-end test. */}
+      <div className="showcase-tabs mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Product screens">
         {VIEWS.map((v) => (
-          <button key={v.id} type="button" role="tab" aria-selected={v.id === active} onClick={() => setActive(v.id)}>
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            aria-selected={v.id === active}
+            onClick={() => setActive(v.id)}
+            className={`btn btn-sm rounded-full ${v.id === active ? "btn-primary" : "btn-neutral border-base-300 text-base-content/60"}`}
+          >
             {v.label}
           </button>
         ))}
       </div>
-      <div className="showcase-body" role="tabpanel" aria-label={view.label}>
-        <div className={`showcase-frame ${view.images.length > 1 ? "two" : ""}`}>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]" role="tabpanel" aria-label={view.label}>
+        <div className={`showcase-frame grid gap-3 rounded-2xl border border-base-content/15 bg-base-200 p-2 shadow-2xl ${view.images.length > 1 ? "md:grid-cols-2" : ""}`}>
           {view.images.map((img) => (
-            <Image key={img.src} src={img.src} alt={img.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 900px" />
+            <Image key={img.src} src={img.src} alt={img.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 900px" className="h-auto w-full rounded-field" />
           ))}
         </div>
-        <ul className="showcase-points">
+        <ul className="flex flex-col gap-4">
           {view.points.map((p) => (
-            <li key={p}>{p}</li>
+            <li key={p} className="border-l-2 border-primary pl-4 text-base-content/85">{p}</li>
           ))}
         </ul>
       </div>

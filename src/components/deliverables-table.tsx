@@ -5,6 +5,7 @@ import { useLookups, useStore } from "@/lib/store";
 import { DELIVERABLE_STATUSES, type Deliverable, type DeliverableStatus } from "@/lib/types";
 import { ApprovalPill, DueDate, Pill } from "./ui";
 import { Countdown, DeliverableThumb, StageTrack } from "./production";
+import { EMPTY, SUB, TABLE, THEAD } from "./ds";
 
 /** One table for deliverables, used in the project workspace and across all projects. */
 export function DeliverablesTable({
@@ -20,20 +21,20 @@ export function DeliverablesTable({
   const { project } = useLookups();
 
   if (deliverables.length === 0) {
-    return <p className="empty">{emptyText}</p>;
+    return <p className={EMPTY}>{emptyText}</p>;
   }
 
   return (
-    <div className="table-wrap">
-      <table>
-        <thead>
+    <div className="overflow-x-auto">
+      <table className={TABLE}>
+        <thead className={THEAD}>
           <tr>
             <th>Deliverable</th>
             <th>Owner</th>
             <th>Due</th>
             <th>Stage</th>
             <th>Client approval</th>
-            <th className="right">Revisions</th>
+            <th className="text-right">Revisions</th>
             <th>Next step</th>
           </tr>
         </thead>
@@ -46,12 +47,12 @@ export function DeliverablesTable({
             return (
               <tr key={d.id}>
                 <td>
-                  <div className="project-cell">
+                  <div className="flex items-center gap-3">
                     <DeliverableThumb d={d} />
-                    <div style={{ minWidth: 0 }}>
-                      <div className="cell-title">{d.name}</div>
+                    <div className="min-w-0">
+                      <div className="font-semibold">{d.name}</div>
                       {showProject && p && (
-                        <Link href={`/projects/${p.id}`} className="cell-sub">
+                        <Link href={`/projects/${p.id}`} className={`${SUB} link-hover`}>
                           {p.name} · {p.client.name}
                         </Link>
                       )}
@@ -60,7 +61,7 @@ export function DeliverablesTable({
                 </td>
                 <td>
                   <select
-                    className="inline"
+                    className="select select-xs w-40"
                     aria-label={`Owner of ${d.name}`}
                     value={d.ownerId ?? ""}
                     onChange={(e) => updateDeliverable(d.id, { ownerId: e.target.value || null })}
@@ -72,7 +73,7 @@ export function DeliverablesTable({
                   </select>
                 </td>
                 <td>
-                  <div className="due-inline">
+                  <div className="flex items-center gap-2 whitespace-nowrap">
                     <DueDate day={d.dueDate} done={d.status === "Delivered"} relative={false} />
                     <Countdown day={d.dueDate} done={d.status === "Delivered"} />
                   </div>
@@ -80,8 +81,7 @@ export function DeliverablesTable({
                 <td>
                   <StageTrack d={d} />
                   <select
-                    className="inline"
-                    style={{ marginTop: "0.5rem" }}
+                    className="select select-xs mt-2 w-32"
                     aria-label={`Status of ${d.name}`}
                     value={d.status}
                     onChange={(e) => updateDeliverable(d.id, { status: e.target.value as DeliverableStatus })}
@@ -92,8 +92,8 @@ export function DeliverablesTable({
                   </select>
                 </td>
                 <td><ApprovalPill approval={d.approval} /></td>
-                <td className="right num">
-                  {d.revisions > 0 ? <Pill tone="amber">{d.revisions} {d.revisions === 1 ? "round" : "rounds"}</Pill> : <span className="muted">0</span>}
+                <td className="text-right tabular-nums">
+                  {d.revisions > 0 ? <Pill tone="amber">{d.revisions} {d.revisions === 1 ? "round" : "rounds"}</Pill> : <span className="text-base-content/50">0</span>}
                 </td>
                 <td>
                   <NextStep d={d} onStep={(step) => deliverableStep(d.id, step)} />
@@ -108,17 +108,18 @@ export function DeliverablesTable({
 }
 
 function NextStep({ d, onStep }: { d: Deliverable; onStep: (step: "send" | "changes" | "approve") => void }) {
-  if (d.status === "Delivered") return <span className="muted small">Done</span>;
+  if (d.status === "Delivered") return <span className={SUB}>Done</span>;
   if (d.approval === "Pending") {
     return (
-      <div className="toolbar">
-        <button type="button" className="small approve" onClick={() => onStep("approve")}>Approve</button>
-        <button type="button" className="small" onClick={() => onStep("changes")}>Request changes</button>
+      <div className="flex flex-col items-start gap-1">
+        {/* Approval is a success action: mint, so lime stays for the screen's main call to action. */}
+        <button type="button" className="btn btn-success btn-soft btn-xs" onClick={() => onStep("approve")}>Approve</button>
+        <button type="button" className="btn btn-neutral btn-xs" onClick={() => onStep("changes")}>Request changes</button>
       </div>
     );
   }
   return (
-    <button type="button" className="small" onClick={() => onStep("send")}>
+    <button type="button" className="btn btn-neutral btn-xs whitespace-nowrap" onClick={() => onStep("send")}>
       Send for review
     </button>
   );

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { parseDay, TODAY } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { BrandMark, SlateStripe } from "./brand";
+import { BrandMark } from "./brand";
 import { Icon } from "./ui";
 
 const NAV_GROUPS = [
@@ -38,6 +38,14 @@ function slateDate(day: string): string {
   return `${day.slice(8, 10)}.${day.slice(5, 7)}.${day.slice(2, 4)}`;
 }
 
+/** Active item: ivory text on a faint lime wash, a lime rail and a lime icon. Lime stays rare. */
+const ACTIVE =
+  "menu-active bg-primary/10 text-base-content shadow-[inset_2px_0_0_var(--color-primary)] [&>svg]:text-primary";
+
+/**
+ * The app shell's navigation, on daisyUI menu. A column with the production-day slate on desktop;
+ * a top bar on tablet and phone (interactions unchanged from before the migration).
+ */
 export function Sidebar() {
   const pathname = usePathname();
   const { db } = useStore();
@@ -46,47 +54,58 @@ export function Sidebar() {
   const crewToday = new Set(today.flatMap((b) => b.memberIds)).size;
 
   return (
-    <aside className="sidebar">
-      <SlateStripe />
-      <div className="brand">
+    <aside className="sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 bg-base-200 px-4 pb-3 pt-4 lg:h-screen lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-5 lg:border-b-0 lg:border-r lg:px-3 lg:pb-5 lg:pt-7">
+      <div className="stripe absolute inset-x-0 top-0 h-1 lg:h-1.5" aria-hidden="true" />
+
+      <div className="flex items-center gap-3 px-2">
         <BrandMark size={34} />
         <div>
-          <div className="brand-name">Creative Studio OS</div>
-          <div className="brand-workspace">FrameWorks Studio</div>
+          <div className="text-[15px] font-bold tracking-tight">Creative Studio OS</div>
+          <div className="mt-0.5 font-mono text-[11px] tracking-wide text-base-content/60">FrameWorks Studio</div>
         </div>
       </div>
-      <nav aria-label="Main" className="nav-groups">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label}>
-            <div className="nav-group-label">{group.label}</div>
-            <ul className="nav">
-              {group.items.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} aria-current={isCurrent(pathname, item.href) ? "page" : undefined}>
-                    <Icon name={item.icon} />
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+
+      <nav aria-label="Main" className="lg:w-full">
+        <ul className="menu menu-horizontal menu-sm gap-0.5 p-0 lg:menu-vertical lg:menu-md lg:w-full lg:gap-1">
+          {NAV_GROUPS.map((group) => (
+            <li key={group.label} className="contents lg:block">
+              <h2 className="menu-title hidden font-mono text-[10.5px] font-normal uppercase tracking-widest text-base-content/40 lg:block">
+                {group.label}
+              </h2>
+              <ul className="contents lg:m-0 lg:flex lg:flex-col lg:gap-0.5 lg:p-0 lg:before:hidden">
+                {group.items.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                      className={`gap-3 font-medium ${isCurrent(pathname, item.href) ? ACTIVE : "text-base-content/70 hover:text-base-content"}`}
+                    >
+                      <Icon name={item.icon} />
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
       </nav>
-      <div className="sidebar-footer">
-        <div className="day-slate" aria-label="Production day">
-          <div className="day-slate-head">
+
+      <div className="ml-auto flex flex-col gap-2 lg:ml-0 lg:mt-auto lg:px-2">
+        <div className="hidden rounded-field border border-base-300 bg-base-100 p-3 font-mono lg:block" aria-label="Production day">
+          <div className="flex justify-between text-[10.5px] uppercase tracking-widest text-base-content/60">
             <span>Production day</span>
             <span>{WEEKDAY.format(parseDay(TODAY)).toUpperCase()}</span>
           </div>
-          <div className="day-slate-date">{slateDate(TODAY)}</div>
-          <div className="day-slate-stats">
-            <span><strong>{shootsToday}</strong> on set</span>
-            <span><strong>{crewToday}</strong> crew booked</span>
+          <div className="mb-2 mt-1 text-[22px] font-semibold tracking-wider">{slateDate(TODAY)}</div>
+          <div className="flex justify-between text-[11px] text-base-content/60">
+            <span><strong className="font-semibold text-primary">{shootsToday}</strong> on set</span>
+            <span><strong className="font-semibold text-primary">{crewToday}</strong> crew booked</span>
           </div>
         </div>
-        <div className="toolbar" style={{ justifyContent: "space-between" }}>
+        <div className="flex items-center justify-between gap-2">
           <ResetButton />
-          <Link href="/" className="small">Sign out</Link>
+          <Link href="/" className="btn btn-ghost btn-xs">Sign out</Link>
         </div>
       </div>
     </aside>
@@ -99,16 +118,16 @@ function ResetButton() {
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
-      <button type="button" className="small ghost" onClick={() => setAsking(true)}>
+      <button type="button" className="btn btn-ghost btn-xs" onClick={() => setAsking(true)}>
         Reset demo data
       </button>
     );
   }
   return (
-    <div className="toolbar">
+    <span className="inline-flex gap-1">
       <button
         type="button"
-        className="small danger"
+        className="btn btn-error btn-soft btn-xs"
         onClick={() => {
           resetDemo();
           setAsking(false);
@@ -116,9 +135,9 @@ function ResetButton() {
       >
         Yes, reset
       </button>
-      <button type="button" className="small ghost" onClick={() => setAsking(false)}>
+      <button type="button" className="btn btn-ghost btn-xs" onClick={() => setAsking(false)}>
         Cancel
       </button>
-    </div>
+    </span>
   );
 }

@@ -9,14 +9,14 @@ export const metadata: Metadata = { title: "Terms · Creative Studio OS" };
 /** Placeholder: no content exists yet, and none is invented. */
 export default function TermsPage() {
   return (
-    <div className="site">
+    <div className="min-h-screen bg-base-100">
       <SlateStripe />
       <SiteNav />
-      <main className="site-section site-placeholder">
+      <main className="mx-auto flex min-h-[50vh] max-w-[1200px] flex-col items-start gap-3 px-4 pt-16 md:px-8 md:pt-22">
         <div className="eyebrow">Coming soon</div>
-        <h1>Terms</h1>
-        <p className="muted">The terms of service will be published here before launch.</p>
-        <Link href="/" className="button">Back to home</Link>
+        <h1 className="text-[40px] font-extrabold tracking-[-0.03em]">Terms</h1>
+        <p className="text-base-content/60">The terms of service will be published here before launch.</p>
+        <Link href="/" className="btn btn-neutral border-base-300">Back to home</Link>
       </main>
       <SiteFooter />
     </div>

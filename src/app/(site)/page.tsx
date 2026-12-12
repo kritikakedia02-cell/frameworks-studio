@@ -91,153 +91,175 @@ const PLANS = [
   },
 ];
 
+/* Section and card recipes for the public site, on the same theme as the app. */
+const SECTION = "mx-auto max-w-[1200px] px-4 pt-16 md:px-8 md:pt-22";
+const SECTION_HEAD = "mb-6 flex flex-wrap items-baseline gap-3";
+const SECTION_NUM = "font-mono text-[13px] font-semibold text-primary";
+const SECTION_TITLE = "max-w-3xl text-[25px] font-bold leading-tight tracking-tight md:text-[32px]";
+const SITE_CARD = "card gap-2 border border-base-300 bg-base-200 p-6";
+const SITE_CARD_TITLE = "mt-2 text-base font-semibold";
+const VIEWFINDER = "absolute hidden size-7 border-base-content/55 md:block";
+
+function SectionHead({ num, title, children }: { num: string; title: string; children?: React.ReactNode }) {
+  return (
+    <div className={SECTION_HEAD}>
+      <span className={SECTION_NUM}>{num}</span>
+      <h2 className={SECTION_TITLE}>{title}</h2>
+      {children}
+    </div>
+  );
+}
+
 export default function LandingPage() {
   return (
-    <div className="site">
+    <div className="min-h-screen bg-base-100">
       <SlateStripe />
       <SiteNav />
 
-      {/* A. Hero */}
-      <section className="site-hero">
+      {/* A. Hero: the set photo under a deep-black shade, darkest where the headline sits. */}
+      <section className="relative flex min-h-[560px] items-center overflow-hidden border-b border-base-300 md:min-h-[640px]">
         <Image
           src="/hero.jpg"
           alt="A crew filming a commercial interview on a warehouse set"
           fill
           priority
           sizes="100vw"
-          className="site-hero-photo"
+          className="object-cover object-[65%_45%]"
         />
-        <div className="site-hero-shade" aria-hidden="true" />
-        <span className="viewfinder tl" aria-hidden="true" />
-        <span className="viewfinder tr" aria-hidden="true" />
-        <span className="viewfinder bl" aria-hidden="true" />
-        <span className="viewfinder br" aria-hidden="true" />
-        <div className="site-hero-content">
-          <div className="eyebrow">Creative work. Operational clarity.</div>
-          <h1>Run your studio. Not the chaos behind it.</h1>
-          <p>Manage projects, people, production schedules and profitability — all from one workspace.</p>
-          <div className="toolbar">
-            <Link href="/signin?start=1" className="button primary large">Get started</Link>
-            <Link href="/#product" className="button large">Explore platform</Link>
+        <div
+          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,14,16,0.96)_0%,rgba(13,14,16,0.86)_38%,rgba(13,14,16,0.35)_70%,rgba(13,14,16,0.55)_100%),linear-gradient(0deg,rgba(13,14,16,0.9)_0%,transparent_35%)]"
+          aria-hidden="true"
+        />
+        <span className={`${VIEWFINDER} left-7 top-7 border-l-2 border-t-2`} aria-hidden="true" />
+        <span className={`${VIEWFINDER} right-7 top-7 border-r-2 border-t-2`} aria-hidden="true" />
+        <span className={`${VIEWFINDER} bottom-7 left-7 border-b-2 border-l-2`} aria-hidden="true" />
+        <span className={`${VIEWFINDER} bottom-7 right-7 border-b-2 border-r-2`} aria-hidden="true" />
+        <div className="relative flex max-w-[640px] flex-col gap-4 px-5 py-8 md:px-18">
+          <div className="eyebrow text-primary">Creative work. Operational clarity.</div>
+          <h1 className="text-[38px] font-extrabold leading-[1.02] tracking-[-0.035em] md:text-[58px]">Run your studio. Not the chaos behind it.</h1>
+          <p className="max-w-[520px] text-base text-base-content/85 md:text-lg">
+            Manage projects, people, production schedules and profitability — all from one workspace.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/signin?start=1" className="btn btn-primary btn-lg">Get started</Link>
+            <Link href="/#product" className="btn btn-neutral btn-lg border-base-300">Explore platform</Link>
           </div>
         </div>
       </section>
 
       {/* C. Problem */}
-      <section className="site-section">
-        <div className="site-section-head">
-          <span className="section-num">01</span>
-          <h2>Great production needs more than great creativity.</h2>
-        </div>
-        <div className="site-grid four">
+      <section className={SECTION}>
+        <SectionHead num="01" title="Great production needs more than great creativity." />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PROBLEMS.map(({ icon: Glyph, title, text }) => (
-            <article key={title} className="site-card">
-              <Glyph size={20} strokeWidth={1.75} className="tone-amber" aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{text}</p>
+            <article key={title} className={SITE_CARD}>
+              <Glyph size={20} strokeWidth={1.75} className="text-warning" aria-hidden="true" />
+              <h3 className={SITE_CARD_TITLE}>{title}</h3>
+              <p className="text-base-content/60">{text}</p>
             </article>
           ))}
         </div>
       </section>
 
       {/* D. Solution */}
-      <section className="site-section" id="features">
-        <div className="site-section-head">
-          <span className="section-num">02</span>
-          <h2>Everything happening behind the scenes. In one place.</h2>
-        </div>
-        <div className="site-grid four">
+      <section className={SECTION} id="features">
+        <SectionHead num="02" title="Everything happening behind the scenes. In one place." />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {CAPABILITIES.map(({ icon: Glyph, title, text }) => (
-            <article key={title} className="site-card feature">
-              <span className="site-icon" aria-hidden="true"><Glyph size={20} strokeWidth={1.75} /></span>
-              <h3>{title}</h3>
-              <p>{text}</p>
+            <article key={title} className={`${SITE_CARD} border-t-2 border-t-primary`}>
+              <span className="grid size-10 place-items-center rounded-field bg-primary/10 text-primary" aria-hidden="true">
+                <Glyph size={20} strokeWidth={1.75} />
+              </span>
+              <h3 className={SITE_CARD_TITLE}>{title}</h3>
+              <p className="text-base-content/60">{text}</p>
             </article>
           ))}
         </div>
       </section>
 
-      {/* E. How it works */}
-      <section className="site-section">
-        <div className="site-section-head">
-          <span className="section-num">03</span>
-          <h2>How it works</h2>
-          <span className="muted">One connected flow, from the client&apos;s yes to the final margin.</span>
-        </div>
-        <ol className="flow">
-          {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <span className="flow-num">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
+      {/* E. How it works: daisyUI steps, horizontal on desktop and vertical on small screens. */}
+      <section className={SECTION}>
+        <SectionHead num="03" title="How it works">
+          <span className="text-base-content/60">One connected flow, from the client&apos;s yes to the final margin.</span>
+        </SectionHead>
+        <ol className="steps steps-vertical w-full lg:steps-horizontal">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="step step-primary" data-content={String(i + 1).padStart(2, "0")}>
+              <div className="py-2 text-left lg:px-2 lg:text-center">
+                <h3 className="text-[14.5px] font-semibold">{step.title}</h3>
+                <p className="text-[13px] text-base-content/60">{step.text}</p>
+              </div>
             </li>
           ))}
         </ol>
       </section>
 
       {/* F. Product showcase */}
-      <section className="site-section" id="product">
-        <div className="site-section-head">
-          <span className="section-num">04</span>
-          <h2>The working product</h2>
-          <span className="muted">Real screens from the prototype, with its demo studio data.</span>
-        </div>
+      <section className={SECTION} id="product">
+        <SectionHead num="04" title="The working product">
+          <span className="text-base-content/60">Real screens from the prototype, with its demo studio data.</span>
+        </SectionHead>
         <Showcase />
       </section>
 
       {/* G. Who it's for */}
-      <section className="site-section">
-        <div className="site-section-head">
-          <span className="section-num">05</span>
-          <h2>Built for the people who make the work</h2>
-        </div>
-        <div className="site-grid four">
+      <section className={SECTION}>
+        <SectionHead num="05" title="Built for the people who make the work" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {AUDIENCES.map(({ icon: Glyph, title, text }) => (
-            <article key={title} className="site-card">
-              <Glyph size={20} strokeWidth={1.75} className="tone-green" aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{text}</p>
+            <article key={title} className={SITE_CARD}>
+              <Glyph size={20} strokeWidth={1.75} className="text-success" aria-hidden="true" />
+              <h3 className={SITE_CARD_TITLE}>{title}</h3>
+              <p className="text-base-content/60">{text}</p>
             </article>
           ))}
         </div>
       </section>
 
       {/* H. Pricing */}
-      <section className="site-section" id="pricing">
-        <div className="site-section-head">
-          <span className="section-num">06</span>
-          <h2>Pricing</h2>
-          <span className="pill amber">Indicative prototype pricing · no billing</span>
-        </div>
-        <div className="site-grid three">
+      <section className={SECTION} id="pricing">
+        <SectionHead num="06" title="Pricing">
+          <span className="badge badge-soft badge-warning">Indicative prototype pricing · no billing</span>
+        </SectionHead>
+        <div className="grid gap-5 md:grid-cols-3 md:gap-4">
           {PLANS.map((plan) => (
-            <article key={plan.name} className={`plan ${plan.recommended ? "recommended" : ""}`}>
-              {plan.recommended && <span className="plan-badge">Recommended</span>}
-              <h3>{plan.name}</h3>
-              <p className="muted">{plan.for}</p>
-              <div className="plan-price">
-                <strong>{plan.price}</strong>
-                <span className="muted">/month</span>
+            <article
+              key={plan.name}
+              className={`card relative gap-3 border bg-base-200 p-6 ${plan.recommended ? "border-primary shadow-[0_0_0_1px_var(--color-primary)]" : "border-base-300"}`}
+            >
+              {plan.recommended && (
+                <span className="badge badge-primary badge-sm absolute -top-3 left-6 font-mono font-semibold uppercase tracking-wider">Recommended</span>
+              )}
+              <h3 className="text-lg font-bold">{plan.name}</h3>
+              <p className="text-base-content/60">{plan.for}</p>
+              <div>
+                <strong className="font-mono text-[34px] font-semibold">{plan.price}</strong>
+                <span className="text-base-content/60">/month</span>
               </div>
-              <ul>
+              <ul className="flex flex-1 flex-col gap-2">
                 {plan.features.map((f) => (
-                  <li key={f}><Check size={15} strokeWidth={2.25} aria-hidden="true" /> {f}</li>
+                  <li key={f} className="flex items-start gap-2">
+                    <Check size={15} strokeWidth={2.25} className="mt-1 flex-none text-success" aria-hidden="true" /> {f}
+                  </li>
                 ))}
               </ul>
-              <Link href="/signin?start=1" className={`button ${plan.recommended ? "primary" : ""}`}>Get started</Link>
+              <Link href="/signin?start=1" className={`btn ${plan.recommended ? "btn-primary" : "btn-neutral border-base-300"}`}>Get started</Link>
             </article>
           ))}
         </div>
-        <p className="muted small">
+        <p className="mt-3 text-xs text-base-content/60">
           Prices and plan limits are proposals for this prototype. There is no payment or subscription; Get started opens the demo studio.
         </p>
       </section>
 
       {/* I. Final CTA */}
-      <section className="site-cta">
-        <h2>Make creativity run smoothly.</h2>
-        <p>Bring your projects, people and production operations together.</p>
-        <Link href="/signin?start=1" className="button primary large">Get started</Link>
+      <section className="mx-4 mt-16 overflow-hidden rounded-2xl border border-base-300 bg-base-200 text-center md:mx-auto md:mt-24 md:max-w-[1200px]">
+        <div className="stripe h-1.5" aria-hidden="true" />
+        <div className="px-4 py-12 md:py-16">
+          <h2 className="text-[30px] font-extrabold tracking-[-0.03em] md:text-[40px]">Make creativity run smoothly.</h2>
+          <p className="mb-6 mt-3 text-[17px] text-base-content/60">Bring your projects, people and production operations together.</p>
+          <Link href="/signin?start=1" className="btn btn-primary btn-lg">Get started</Link>
+        </div>
       </section>
 
       <SiteFooter />

@@ -9,6 +9,7 @@ import { useLookups, useStore } from "@/lib/store";
 import type { Project } from "@/lib/types";
 import { Kpi, PageHeader, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
 import { ProjectThumb } from "@/components/production";
+import { CARD, CARD_HEAD, CARD_TITLE, EMPTY, PAGE, ROW_LINK, SUB, TABLE, THEAD } from "@/components/ds";
 
 /** A category this many points above its share elsewhere is a likely cause of an overrun. */
 const NOTABLE_GAP_POINTS = 5;
@@ -52,7 +53,7 @@ export default function FinancialsPage() {
     });
 
   return (
-    <div className="page">
+    <div className={PAGE}>
       <PageHeader
         eyebrow={<>Studio ledger · {scope === "all" ? "All projects" : scope === "active" ? "Active projects" : scope === "over" ? "Over-budget projects" : (db.projects.find((p) => p.id === scope)?.name ?? "")} · {projects.length} {projects.length === 1 ? "production" : "productions"}</>}
         title="Financials"
@@ -70,15 +71,15 @@ export default function FinancialsPage() {
       />
 
       {overruns.length > 0 && (
-        <div className="banner danger" role="status">
+        <div className="alert alert-error alert-soft items-start border border-error/40" role="status">
           <div>
             <strong>
               {overruns.length} {overruns.length === 1 ? "project is" : "projects are"} over the estimated budget.
             </strong>
-            <ul style={{ margin: "0.25rem 0 0 1.1rem" }}>
+            <ul className="ml-5 mt-1 list-disc">
               {overruns.map(({ p, f, cause }) => (
                 <li key={p.id}>
-                  <button type="button" className="link-button" onClick={() => setScope(p.id)}>{p.name}</button> ({p.client.name}) is over by{" "}
+                  <button type="button" className="link font-semibold text-base-content" onClick={() => setScope(p.id)}>{p.name}</button> ({p.client.name}) is over by{" "}
                   {formatMoney(f.overrun)}: {formatPercent(f.budgetUsed)} of {formatMoney(f.estimated)}.
                   {cause && cause.gap > 0 && (
                     <> {cause.category} is {formatPercent(cause.share)} of its spend, against {formatPercent(cause.otherShare)} on other projects.</>
@@ -90,7 +91,7 @@ export default function FinancialsPage() {
         </div>
       )}
 
-      <section className="kpis">
+      <section className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-4">
         <Kpi label="Contracted revenue" value={formatMoney(totals.contract)} sub={`Signed value of ${projects.length} ${projects.length === 1 ? "project" : "projects"}`} />
         <Kpi
           label="Recognized revenue"
@@ -110,7 +111,7 @@ export default function FinancialsPage() {
           tone={totals.realizedProfit < 0 ? "negative" : undefined}
           sub={`${formatPercent(totals.realizedMargin)} margin on recognized revenue`}
         />
-        <div className="kpi-feature">
+        <div className="[&>.kpi]:border-t-2 [&>.kpi]:border-t-primary [&_.stat-value]:text-primary">
           <Kpi
             label="Forecast project profit"
             value={formatMoney(totals.forecastProfit)}
@@ -120,9 +121,9 @@ export default function FinancialsPage() {
         </div>
       </section>
 
-      <details className="card definitions">
-        <summary>How these figures are calculated</summary>
-        <dl className="details">
+      <details className="collapse collapse-arrow rounded-box border border-base-300 bg-base-200">
+        <summary className="collapse-title text-sm font-semibold">How these figures are calculated</summary>
+        <dl className="collapse-content grid gap-x-5 gap-y-2 text-sm sm:grid-cols-[max-content_1fr] [&>dt]:text-base-content/60">
           <dt>Contracted revenue</dt>
           <dd>The signed contract value. It is owed, not yet earned.</dd>
           <dt>Recognized revenue</dt>
@@ -144,54 +145,54 @@ export default function FinancialsPage() {
         </dl>
       </details>
 
-      <section className="card">
-        <div className="card-header">
-          <h2>Project profitability</h2>
-          <span className="muted small">Highest budget utilization first</span>
+      <section className={CARD}>
+        <div className={CARD_HEAD}>
+          <h2 className={CARD_TITLE}>Project profitability</h2>
+          <span className={SUB}>Highest budget utilization first</span>
         </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
+        <div className="overflow-x-auto">
+          <table className={TABLE}>
+            <thead className={THEAD}>
               <tr>
                 <th>Project</th>
                 <th>Stage</th>
-                <th className="right">Contract value</th>
-                <th className="right">Estimated budget</th>
-                <th className="right">Current expenses</th>
+                <th className="text-right">Contract value</th>
+                <th className="text-right">Estimated budget</th>
+                <th className="text-right">Current expenses</th>
                 <th>Budget utilization</th>
-                <th className="right" title="Contract value − current expenses, before overheads">Current profit</th>
-                <th className="right">Forecast profit</th>
+                <th className="text-right" title="Contract value − current expenses, before overheads">Current profit</th>
+                <th className="text-right">Forecast profit</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(({ p, f }) => (
-                <tr key={p.id} className="clickable" onClick={() => router.push(`/projects/${p.id}?tab=expenses`)}>
+                <tr key={p.id} className={ROW_LINK} onClick={() => router.push(`/projects/${p.id}?tab=expenses`)}>
                   <td>
-                    <div className="project-cell">
+                    <div className="flex items-center gap-3">
                       <ProjectThumb project={p} size={28} />
                       <div>
-                        <div className="cell-title">{p.name}</div>
-                        <div className="cell-sub">{p.client.name}</div>
+                        <div className="font-semibold">{p.name}</div>
+                        <div className={SUB}>{p.client.name}</div>
                       </div>
                     </div>
                   </td>
                   <td>
                     <ProjectStatusPill status={p.status} />
-                    {f.overrun > 0 && <div style={{ marginTop: "0.25rem" }}><Pill tone="red">Over budget</Pill></div>}
+                    {f.overrun > 0 && <div className="mt-1"><Pill tone="red">Over budget</Pill></div>}
                   </td>
-                  <td className="right num">{formatMoney(f.contract)}</td>
-                  <td className="right num">{formatMoney(f.estimated)}</td>
-                  <td className={`right num ${f.overrun > 0 ? "negative" : ""}`}>
+                  <td className="text-right tabular-nums">{formatMoney(f.contract)}</td>
+                  <td className="text-right tabular-nums">{formatMoney(f.estimated)}</td>
+                  <td className={`text-right tabular-nums ${f.overrun > 0 ? "text-error" : ""}`}>
                     {formatMoney(f.actual)}
-                    {f.overrun > 0 && <div className="cell-sub negative">+{formatMoney(f.overrun)}</div>}
+                    {f.overrun > 0 && <div className="text-xs text-error">+{formatMoney(f.overrun)}</div>}
                   </td>
                   <td><ProgressBar ratio={f.budgetUsed} tone={f.budgetUsed > 1 ? "over" : undefined} /></td>
-                  <td className={`right num ${f.profit < 0 ? "negative" : ""}`}>
-                    {formatMoney(f.profit)} <span className="cell-sub">({formatPercent(f.margin)})</span>
+                  <td className={`text-right tabular-nums ${f.profit < 0 ? "text-error" : ""}`}>
+                    {formatMoney(f.profit)} <span className={SUB}>({formatPercent(f.margin)})</span>
                   </td>
-                  <td className={`right num ${f.forecastProfit < 0 ? "negative" : ""}`}>
-                    {formatMoney(f.forecastProfit)} <span className="cell-sub">({formatPercent(f.forecastMargin)})</span>
-                    <div className="cell-sub">{p.status === "Delivered" ? "Final" : "Forecast"}</div>
+                  <td className={`text-right tabular-nums ${f.forecastProfit < 0 ? "text-error" : ""}`}>
+                    {formatMoney(f.forecastProfit)} <span className={SUB}>({formatPercent(f.forecastMargin)})</span>
+                    <div className={SUB}>{p.status === "Delivered" ? "Final" : "Forecast"}</div>
                   </td>
                 </tr>
               ))}
@@ -200,37 +201,37 @@ export default function FinancialsPage() {
               <tfoot>
                 <tr>
                   <td colSpan={2}>Total</td>
-                  <td className="right num">{formatMoney(totals.contract)}</td>
-                  <td className="right num">{formatMoney(totals.estimated)}</td>
-                  <td className="right num">{formatMoney(totals.actual)}</td>
+                  <td className="text-right tabular-nums">{formatMoney(totals.contract)}</td>
+                  <td className="text-right tabular-nums">{formatMoney(totals.estimated)}</td>
+                  <td className="text-right tabular-nums">{formatMoney(totals.actual)}</td>
                   <td><ProgressBar ratio={totals.budgetUsed} /></td>
-                  <td className="right num">{formatMoney(totals.profit)} <span className="cell-sub">({formatPercent(totals.margin)})</span></td>
-                  <td className="right num">{formatMoney(totals.forecastProfit)} <span className="cell-sub">({formatPercent(totals.forecastMargin)})</span></td>
+                  <td className="text-right tabular-nums">{formatMoney(totals.profit)} <span className={SUB}>({formatPercent(totals.margin)})</span></td>
+                  <td className="text-right tabular-nums">{formatMoney(totals.forecastProfit)} <span className={SUB}>({formatPercent(totals.forecastMargin)})</span></td>
                 </tr>
               </tfoot>
             )}
           </table>
-          {rows.length === 0 && <p className="empty">No projects in this selection.</p>}
+          {rows.length === 0 && <p className={EMPTY}>No projects in this selection.</p>}
         </div>
       </section>
 
-      <div className="grid-2">
-        <section className="card">
-          <div className="card-header">
-            <h2>Expense breakdown</h2>
-            <span className="muted small num">{formatMoney(totals.actual)} actual</span>
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className={CARD}>
+          <div className={CARD_HEAD}>
+            <h2 className={CARD_TITLE}>Expense breakdown</h2>
+            <span className={`${SUB} tabular-nums`}>{formatMoney(totals.actual)} actual</span>
           </div>
           {breakdown.length === 0 ? (
-            <p className="empty">No expenses recorded for this selection.</p>
+            <p className={EMPTY}>No expenses recorded for this selection.</p>
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
+            <div className="overflow-x-auto">
+              <table className={TABLE}>
+                <thead className={THEAD}>
                   <tr>
                     <th>Category</th>
-                    <th className="right">Amount</th>
+                    <th className="text-right">Amount</th>
                     <th>Share of spend</th>
-                    {compared && <th className="right">Other projects</th>}
+                    {compared && <th className="text-right">Other projects</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -239,15 +240,15 @@ export default function FinancialsPage() {
                     return (
                       <tr key={row.category}>
                         <td>{row.category}</td>
-                        <td className="right num">{formatMoney(row.amount)}</td>
+                        <td className="text-right tabular-nums">{formatMoney(row.amount)}</td>
                         <td style={{ width: "35%" }}><ProgressBar ratio={row.share} /></td>
                         {compared && (
-                          <td className="right num">
+                          <td className="text-right tabular-nums">
                             {formatPercent(row.otherShare)}
                             {gap >= NOTABLE_GAP_POINTS ? (
-                              <div className="cell-sub negative">+{gap} pts here</div>
+                              <div className="text-xs text-error">+{gap} pts here</div>
                             ) : (
-                              <div className="cell-sub">{gap > 0 ? `+${gap}` : gap} pts</div>
+                              <div className={SUB}>{gap > 0 ? `+${gap}` : gap} pts</div>
                             )}
                           </td>
                         )}
@@ -256,7 +257,7 @@ export default function FinancialsPage() {
                   })}
                 </tbody>
               </table>
-              <p className="muted small" style={{ padding: "0.75rem 1rem" }}>
+              <p className={`${SUB} px-4 py-3`}>
                 {compared
                   ? `Share of spend in this selection against the same category on all other projects. Red marks a category ${NOTABLE_GAP_POINTS}+ points higher here: a likely cause of overspend.`
                   : "Select one project or Over-budget projects to compare categories against the rest of the studio."}
@@ -265,21 +266,21 @@ export default function FinancialsPage() {
           )}
         </section>
 
-        <section className="card">
-          <div className="card-header"><h2>Recent expenses</h2></div>
+        <section className={CARD}>
+          <div className={CARD_HEAD}><h2 className={CARD_TITLE}>Recent expenses</h2></div>
           {recent.length === 0 ? (
-            <p className="empty">No expenses yet. Record them from a project&apos;s Expenses tab.</p>
+            <p className={EMPTY}>No expenses yet. Record them from a project&apos;s Expenses tab.</p>
           ) : (
             <ul className="list">
               {recent.map((x) => (
-                <li key={x.id}>
-                  <div>
-                    <div className="cell-title">{x.description}</div>
-                    <div className="cell-sub">
-                      {formatDate(x.date)} · {x.category} · <Link href={`/projects/${x.projectId}?tab=expenses`}>{project(x.projectId)?.name}</Link>
+                <li key={x.id} className="list-row items-center rounded-none border-b border-base-300 last:border-b-0">
+                  <div className="list-col-grow">
+                    <div className="font-semibold">{x.description}</div>
+                    <div className={SUB}>
+                      {formatDate(x.date)} · {x.category} · <Link href={`/projects/${x.projectId}?tab=expenses`} className="link-hover">{project(x.projectId)?.name}</Link>
                     </div>
                   </div>
-                  <span className="num">{formatMoney(x.amount)}</span>
+                  <span className="tabular-nums">{formatMoney(x.amount)}</span>
                 </li>
               ))}
             </ul>
