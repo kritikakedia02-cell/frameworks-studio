@@ -42,12 +42,12 @@ export default function WorkflowsPage() {
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="improvements">
           <h2 id="improvements" className="text-xl font-light tracking-tight">{open.length === 0 ? "No new improvements" : "Worth changing"}</h2>
-          {open.length === 0 && <p className="mt-3 text-base-content/55">The agents look again whenever a project is delivered or a client asks for changes.</p>}
-          <ul className="mt-2 divide-y divide-white/[0.07]">
+          {open.length === 0 && <p className="mt-3 text-base-content/70">The agents look again whenever a project is delivered or a client asks for changes.</p>}
+          <ul className="mt-2 divide-y divide-base-content/10">
             {open.map((l) => (
               <li key={l.rule.id} className="py-6">
                 <h3 className="text-lg">{l.finding}</h3>
-                <p className="mb-4 mt-1 text-base-content/60">{l.evidence} Based on {l.basis}.</p>
+                <p className="mb-4 mt-1 text-base-content/70">{l.evidence} Based on {l.basis}.</p>
                 <ProposalCard item={toDraft(l)} />
               </li>
             ))}
@@ -58,9 +58,9 @@ export default function WorkflowsPage() {
           <section aria-labelledby="rules">
             <h2 id="rules" className="text-xl font-light tracking-tight">Rules in use</h2>
             {rules.length === 0 ? (
-              <p className="mt-3 text-base-content/55">None yet. Approve an improvement and it appears here.</p>
+              <p className="mt-3 text-base-content/70">None yet. Approve an improvement and it appears here.</p>
             ) : (
-              <ul className="mt-2 divide-y divide-white/[0.07]">
+              <ul className="mt-2 divide-y divide-base-content/10">
                 {rules.map((r) => <RuleRow key={r.id} rule={r} now={lessons.find((l) => l.rule.id === r.id)?.measure} />)}
               </ul>
             )}
@@ -69,7 +69,7 @@ export default function WorkflowsPage() {
           <section aria-labelledby="decisions">
             <h2 id="decisions" className="text-xl font-light tracking-tight">Your decisions</h2>
             {kinds.length === 0 ? (
-              <p className="mt-3 text-base-content/55">Approvals and refusals are counted here. Suggestions you keep declining can be switched off.</p>
+              <p className="mt-3 text-base-content/70">Approvals and refusals are counted here. Suggestions you keep declining can be switched off.</p>
             ) : (
               <table className={`${TABLE} mt-3`}>
                 <thead className={THEAD}><tr><th>Suggestion</th><th className="text-right">Approved</th><th className="text-right">Declined</th></tr></thead>

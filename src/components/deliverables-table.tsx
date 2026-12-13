@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useLookups, useStore } from "@/lib/store";
 import { DELIVERABLE_STATUSES, type Deliverable, type DeliverableStatus } from "@/lib/types";
-import { ApprovalPill, DueDate, Pill } from "./ui";
-import { Countdown, DeliverableThumb, StageTrack } from "./production";
+import { DueDate } from "./ui";
+import { DeliverableThumb, StageTrack } from "./production";
 import { EMPTY, SUB, TABLE, THEAD } from "./ds";
 
-/** One table for deliverables, used in the project workspace and across all projects. */
+/** One table for deliverables, used in the project workspace and across all projects. On a phone each row becomes a card. */
 export function DeliverablesTable({
   deliverables,
   showProject = false,
@@ -26,27 +26,25 @@ export function DeliverablesTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className={TABLE}>
-        <thead className={THEAD}>
+      <table className={`${TABLE} max-sm:block`}>
+        <thead className={`${THEAD} max-sm:hidden`}>
           <tr>
             <th>Deliverable</th>
             <th>Owner</th>
             <th>Due</th>
             <th>Stage</th>
-            <th>Client approval</th>
-            <th className="text-right">Revisions</th>
             <th>Next step</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-sm:block">
           {deliverables.map((d) => {
             const p = project(d.projectId);
             const team = p?.team.map((t) => t.memberId) ?? [];
             // Team members first, then everyone else, so the owner can be anyone in the studio.
             const owners = [...db.members].sort((a, b) => Number(team.includes(b.id)) - Number(team.includes(a.id)));
             return (
-              <tr key={d.id}>
-                <td>
+              <tr key={d.id} className="max-sm:grid max-sm:grid-cols-2 max-sm:items-center max-sm:gap-x-4 max-sm:gap-y-3 max-sm:border-t max-sm:border-base-content/10 max-sm:p-4 max-sm:*:border-0 max-sm:*:p-0">
+                <td className="max-sm:col-span-full">
                   <div className="flex items-center gap-3">
                     <DeliverableThumb d={d} />
                     <div className="min-w-0">
@@ -61,7 +59,7 @@ export function DeliverablesTable({
                 </td>
                 <td>
                   <select
-                    className="select select-xs w-40"
+                    className="select select-xs w-40 max-sm:w-full"
                     aria-label={`Owner of ${d.name}`}
                     value={d.ownerId ?? ""}
                     onChange={(e) => updateDeliverable(d.id, { ownerId: e.target.value || null })}
@@ -73,15 +71,12 @@ export function DeliverablesTable({
                   </select>
                 </td>
                 <td>
-                  <div className="flex items-center gap-2 whitespace-nowrap">
-                    <DueDate day={d.dueDate} done={d.status === "Delivered"} relative={false} />
-                    <Countdown day={d.dueDate} done={d.status === "Delivered"} />
-                  </div>
+                  <DueDate day={d.dueDate} done={d.status === "Delivered"} />
                 </td>
                 <td>
                   <StageTrack d={d} />
                   <select
-                    className="select select-xs mt-2 w-32"
+                    className="select select-xs mt-2 w-32 max-sm:w-full"
                     aria-label={`Status of ${d.name}`}
                     value={d.status}
                     onChange={(e) => updateDeliverable(d.id, { status: e.target.value as DeliverableStatus })}
@@ -90,10 +85,6 @@ export function DeliverablesTable({
                       <option key={s}>{s}</option>
                     ))}
                   </select>
-                </td>
-                <td><ApprovalPill approval={d.approval} /></td>
-                <td className="text-right tabular-nums">
-                  {d.revisions > 0 ? <Pill tone="amber">{d.revisions} {d.revisions === 1 ? "round" : "rounds"}</Pill> : <span className="text-base-content/50">0</span>}
                 </td>
                 <td>
                   <NextStep d={d} onStep={(step) => deliverableStep(d.id, step)} />
@@ -114,7 +105,7 @@ function NextStep({ d, onStep }: { d: Deliverable; onStep: (step: "send" | "chan
       <div className="flex flex-col items-start gap-1">
         {/* Approval is a success action: mint, so lime stays for the screen's main call to action. */}
         <button type="button" className="btn btn-success btn-soft btn-xs" onClick={() => onStep("approve")}>Approve</button>
-        <button type="button" className="btn btn-neutral btn-xs" onClick={() => onStep("changes")}>Request changes</button>
+        <button type="button" className="btn btn-neutral btn-xs whitespace-nowrap" onClick={() => onStep("changes")}>Request changes</button>
       </div>
     );
   }

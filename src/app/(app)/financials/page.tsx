@@ -55,11 +55,9 @@ export default function FinancialsPage() {
   return (
     <div className={PAGE}>
       <PageHeader
-        eyebrow={<>Studio ledger · {scope === "all" ? "All projects" : scope === "active" ? "Active projects" : scope === "over" ? "Over-budget projects" : (db.projects.find((p) => p.id === scope)?.name ?? "")} · {projects.length} {projects.length === 1 ? "production" : "productions"}</>}
         title="Financials"
-        subtitle="Contract value against spend, and what each project earns before overheads."
         actions={
-          <select aria-label="Show figures for" value={scope} onChange={(e) => setScope(e.target.value)}>
+          <select className="select select-sm w-auto max-w-64" aria-label="Show figures for" value={scope} onChange={(e) => setScope(e.target.value)}>
             <option value="all">All projects</option>
             <option value="active">Active projects</option>
             <option value="over" disabled={overBudgetIds.size === 0}>Over-budget projects ({overBudgetIds.size})</option>
@@ -91,6 +89,40 @@ export default function FinancialsPage() {
         </div>
       )}
 
+      <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-3">
+        {[
+          { label: "Signed", value: totals.contract },
+          { label: "Spent so far", value: totals.actual },
+          { label: "Expected profit", value: totals.forecastProfit },
+        ].map((x) => (
+          <div key={x.label}>
+            <dt className="text-base-content/70">{x.label}</dt>
+            <dd className={`mt-1 text-[40px] font-light leading-none tracking-[-0.03em] tabular-nums ${x.value < 0 ? "text-error" : ""}`}>{formatMoney(x.value)}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section aria-labelledby="budgets">
+        <h2 id="budgets" className="text-2xl font-medium tracking-tight">Budget used</h2>
+        <ul className="mt-3 divide-y divide-base-content/10">
+          {rows.map(({ p, f }) => (
+            <li key={p.id}>
+              <Link href={`/projects/${p.id}?tab=expenses`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 gap-y-2 py-4 hover:text-primary sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_3.5rem]">
+                <span className="font-medium">{p.name}</span>
+                <span className="order-last col-span-2 h-1.5 overflow-hidden rounded-full bg-base-300 sm:order-none sm:col-span-1" aria-hidden="true">
+                  <span className={`block h-full rounded-full ${f.overrun > 0 ? "bg-error" : "bg-base-content"}`} style={{ width: `${Math.min(100, f.budgetUsed * 100)}%` }} />
+                </span>
+                <span className={`text-right tabular-nums ${f.overrun > 0 ? "text-error" : ""}`}>{formatPercent(f.budgetUsed)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {rows.length === 0 && <p className={EMPTY}>No projects in this selection.</p>}
+      </section>
+
+      <details>
+        <summary className="cursor-pointer text-base-content/70 hover:text-base-content">All figures</summary>
+        <div className="mt-6 flex flex-col gap-8">
       <section className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-4">
         <Kpi label="Contracted revenue" value={formatMoney(totals.contract)} sub={`Signed value of ${projects.length} ${projects.length === 1 ? "project" : "projects"}`} />
         <Kpi
@@ -123,7 +155,7 @@ export default function FinancialsPage() {
 
       <details className="collapse collapse-arrow rounded-box border border-base-300 bg-base-200">
         <summary className="collapse-title text-sm font-semibold">How these figures are calculated</summary>
-        <dl className="collapse-content grid gap-x-5 gap-y-2 text-sm sm:grid-cols-[max-content_1fr] [&>dt]:text-base-content/60">
+        <dl className="collapse-content grid gap-x-5 gap-y-2 text-sm sm:grid-cols-[max-content_1fr] [&>dt]:text-base-content/70">
           <dt>Contracted revenue</dt>
           <dd>The signed contract value. It is owed, not yet earned.</dd>
           <dt>Recognized revenue</dt>
@@ -287,6 +319,8 @@ export default function FinancialsPage() {
           )}
         </section>
       </div>
+        </div>
+      </details>
     </div>
   );
 }

@@ -35,12 +35,12 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
       <section className="card overflow-hidden border border-base-300 bg-base-200">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
           <h2 className="text-[15px] font-semibold">Project team</h2>
-          <span className="text-base-content/60 text-xs">{project.team.length} people</span>
+          <span className="text-base-content/70 text-xs">{project.team.length} people</span>
         </div>
         {available.length > 0 && (
           <form className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] items-end gap-3 border-b border-base-300 bg-base-300/60 p-4" onSubmit={submit}>
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-base-content/60">Person</span>
+              <span className="text-xs font-medium text-base-content/70">Person</span>
               <select className="select select-sm w-full" value={memberId} onChange={(e) => pick(e.target.value)}>
                 {available.map((m) => (
                   <option key={m.id} value={m.id}>{m.name} · {m.kind === "Freelancer" ? "Freelancer" : "Team"}</option>
@@ -48,18 +48,18 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
               </select>
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-base-content/60">Role on this project</span>
+              <span className="text-xs font-medium text-base-content/70">Role on this project</span>
               <input className="input input-sm w-full" value={role} onChange={(e) => setRole(e.target.value)} />
             </label>
             <div><button type="submit" className="btn btn-primary btn-sm">Assign</button></div>
           </form>
         )}
         {project.team.length === 0 ? (
-          <p className="p-4 text-base-content/60">No one is assigned yet. Pick a person above to build the crew.</p>
+          <p className="p-4 text-base-content/70">No one is assigned yet. Pick a person above to build the crew.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="table table-sm">
-              <thead className="bg-base-300 text-base-content/60">
+              <thead className="bg-base-300 text-base-content/70">
                 <tr><th>Name</th><th>Role on project</th><th>Type</th><th>Today</th><th /></tr>
               </thead>
               <tbody>
@@ -69,9 +69,9 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
                   const today = bookingOn(bookingsForMember(m.id, db.bookings));
                   return (
                     <tr key={t.memberId}>
-                      <td><div className="font-semibold">{m.name}</div><div className="text-xs text-base-content/60">{m.phone}</div></td>
+                      <td><div className="font-semibold">{m.name}</div><div className="text-xs text-base-content/70">{m.phone}</div></td>
                       <td>{t.role}</td>
-                      <td>{m.kind}{m.dayRate !== null && <div className="text-xs text-base-content/60">{formatMoney(m.dayRate)}/day</div>}</td>
+                      <td>{m.kind}{m.dayRate !== null && <div className="text-xs text-base-content/70">{formatMoney(m.dayRate)}/day</div>}</td>
                       <td>
                         {today ? (
                           <Pill tone="amber">On {projectById(today.projectId)?.name}</Pill>
@@ -97,7 +97,7 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
           <button type="button" className="btn btn-neutral btn-xs" onClick={onSchedule}>Schedule production</button>
         </div>
         {kit.length === 0 ? (
-          <p className="p-4 text-base-content/60">No equipment is booked. Book kit when you schedule a shoot.</p>
+          <p className="p-4 text-base-content/70">No equipment is booked. Book kit when you schedule a shoot.</p>
         ) : (
           <ul className="list">
             {kit.map((id) => {
@@ -106,7 +106,7 @@ export function TeamTab({ project, bookings, onSchedule }: { project: Project; b
                 <li key={id} className="list-row items-center rounded-none border-b border-base-300 last:border-b-0">
                   <div className="list-col-grow">
                     <div className="font-semibold">{equipment(id)?.name}</div>
-                    <div className="text-xs text-base-content/60">{uses.map((b) => `${b.title} (${formatShortDate(b.start)})`).join(", ")}</div>
+                    <div className="text-xs text-base-content/70">{uses.map((b) => `${b.title} (${formatShortDate(b.start)})`).join(", ")}</div>
                   </div>
                 </li>
               );

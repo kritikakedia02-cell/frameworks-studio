@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, Flag } from "lucide-react";
 import { conflictsFor, covers, findConflicts } from "@/lib/calc";
 import { addDays, formatShortDate, parseDay, TODAY } from "@/lib/format";
@@ -10,13 +10,13 @@ import { useLookups, useStore } from "@/lib/store";
 import type { Booking, BookingKind, IsoDate } from "@/lib/types";
 import { BookingForm } from "@/components/booking-form";
 import { CARD, CARD_HEAD, CARD_TITLE, EMPTY, PAGE, ROW_LINK, SUB, TABLE, THEAD, TOOLBAR } from "@/components/ds";
-import { PageHeader, StatusStrip } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTH = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
 
 const KIND_CLASS: Record<BookingKind, string> = {
-  Shoot: "border-primary bg-primary/15 font-semibold text-primary",
+  Shoot: "border-primary bg-primary/15 font-semibold text-base-content",
   Recce: "border-accent bg-accent/15 text-accent",
   Review: "border-accent bg-accent/15 text-accent",
   Edit: "border-success bg-success/15 text-success",
@@ -26,6 +26,50 @@ const KIND_CLASS: Record<BookingKind, string> = {
 /** A calendar chip: a coloured left edge on a soft fill, one line, truncated. */
 const EVENT = "flex w-full items-center gap-1 truncate rounded-sm border-0 border-l-[3px] px-1.5 py-0.5 text-left text-[11.5px] font-medium leading-snug hover:no-underline";
 const CONFLICT = "outline outline-[1.5px] -outline-offset-[1.5px] outline-error ring-2 ring-error/20";
+
+/** What the phone tooltip says about a calendar label, and where that label is on screen. */
+interface Tip {
+  heading: string;
+  lines: string[];
+  href: string;
+  at: DOMRect;
+}
+
+/** On a phone the labels are too narrow to read, so a tap explains one first. It sits in the browser's top layer, which closes it on an outside tap or Escape. */
+function ChipTip({ tip }: { tip: Tip | null }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!tip) return;
+    const el = box.current;
+    el?.showPopover();
+    el?.focus({ preventScroll: true });
+    const close = () => el?.hidePopover();
+    window.addEventListener("scroll", close, { passive: true });
+    return () => window.removeEventListener("scroll", close);
+  }, [tip]);
+  if (!tip) return null;
+
+  const width = 264;
+  const centre = tip.at.left + tip.at.width / 2;
+  const left = Math.max(12, Math.min(centre - width / 2, document.documentElement.clientWidth - width - 12));
+  const below = tip.at.bottom < window.innerHeight / 2;
+  return (
+    <div
+      ref={box}
+      popover="auto"
+      role="dialog"
+      aria-label={tip.heading}
+      tabIndex={-1}
+      className="m-0 overflow-visible rounded-field bg-base-content p-4 text-[13px] text-base-100 shadow-xl outline-none"
+      style={{ width, left, right: "auto", top: below ? tip.at.bottom + 10 : "auto", bottom: below ? "auto" : window.innerHeight - tip.at.top + 10 }}
+    >
+      <span className={`absolute size-3 rotate-45 bg-base-content ${below ? "-top-1.5" : "-bottom-1.5"}`} style={{ left: Math.max(10, Math.min(centre - left - 6, width - 22)) }} aria-hidden="true" />
+      <p className="text-sm font-semibold">{tip.heading}</p>
+      {tip.lines.map((line) => <p key={line} className="mt-1 text-base-100/80">{line}</p>)}
+      <Link href={tip.href} className="mt-1 inline-block py-2 font-medium underline underline-offset-4">Open project</Link>
+    </div>
+  );
+}
 
 function shiftMonth(month: string, by: number): string {
   const at = parseDay(`${month}-01`);
@@ -53,6 +97,7 @@ export default function SchedulePage() {
   const [resource, setResource] = useState("all");
   const [showDeadlines, setShowDeadlines] = useState(true);
   const [adding, setAdding] = useState(false);
+  const [tip, setTip] = useState<Tip | null>(null);
 
   const bookings = db.bookings.filter(
     (b) =>
@@ -65,27 +110,22 @@ export default function SchedulePage() {
     .filter((b) => b.start.slice(0, 7) <= month && b.end.slice(0, 7) >= month)
     .sort((a, b) => a.start.localeCompare(b.start));
 
-  const shootDays = days.filter((d) => d.slice(0, 7) === month && monthBookings.some((b) => b.kind === "Shoot" && covers(b, d))).length;
   const open = (b: Booking) => router.push(`/projects/${b.projectId}?tab=schedule`);
+  const names = (ids: string[], find: (id: string) => { name: string } | undefined) => ids.map((id) => find(id)?.name).join(", ");
+
+  /** Phone widths only: shows the tooltip instead of leaving the calendar. Wider screens have room for hover text. */
+  function explain(e: React.MouseEvent<HTMLElement>, about: Omit<Tip, "at">): boolean {
+    if (!window.matchMedia("(max-width: 639px)").matches) return false;
+    e.preventDefault();
+    setTip({ ...about, lines: about.lines.filter(Boolean), at: e.currentTarget.getBoundingClientRect() });
+    return true;
+  }
 
   return (
     <div className={PAGE}>
       <PageHeader
-        eyebrow={<>Shoot calendar · {MONTH.format(parseDay(`${month}-01`))} · {monthBookings.filter((b) => b.kind === "Shoot").length} shoots</>}
         title="Schedule"
-        subtitle="Shoots, edits, deadlines and who is booked where."
         actions={!adding && <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>New booking</button>}
-      />
-
-      <StatusStrip
-        label="This month"
-        cells={[
-          { label: "Shoots", value: monthBookings.filter((b) => b.kind === "Shoot").length, sub: "this month", tone: "lime" },
-          { label: "Shoot days", value: shootDays, sub: "on set" },
-          { label: "Crew booked", value: new Set(monthBookings.flatMap((b) => b.memberIds)).size, sub: "people" },
-          { label: "Kit booked", value: new Set(monthBookings.flatMap((b) => b.equipmentIds)).size, sub: "items" },
-          { label: "Conflicts", value: conflicts.length, sub: "double bookings", tone: conflicts.length > 0 ? "red" : "green" },
-        ]}
       />
 
       {conflicts.length > 0 && (
@@ -141,7 +181,7 @@ export default function SchedulePage() {
 
       <section className={CARD}>
         <div className="grid grid-cols-7" role="grid" aria-label="Month calendar">
-          {WEEKDAYS.map((w) => <div key={w} className="border-b border-base-300 bg-base-300 p-2 text-xs font-semibold text-base-content/60">{w}</div>)}
+          {WEEKDAYS.map((w) => <div key={w} className="border-b border-base-300 bg-base-300 p-2 text-xs font-semibold text-base-content/70">{w}</div>)}
           {days.map((day) => {
             const inMonth = day.slice(0, 7) === month;
             const dayBookings = bookings.filter((b) => covers(b, day));
@@ -156,27 +196,46 @@ export default function SchedulePage() {
                 key={day}
                 className={`flex min-h-[84px] min-w-0 flex-col gap-[3px] border-b border-r border-base-300 p-1.5 lg:min-h-[116px] [&:nth-child(7n)]:border-r-0 ${inMonth ? "" : "bg-base-300/40"}`}
               >
-                <div className={`font-mono text-xs font-semibold ${inMonth ? "text-base-content/60" : "text-base-content/25"}`}>
+                <div className={`font-mono text-xs font-semibold ${inMonth ? "text-base-content/70" : "text-base-content/25"}`}>
                   <span className={day === TODAY ? "inline-grid size-5 place-items-center rounded-full bg-primary text-primary-content" : ""}>{Number(day.slice(8))}</span>
                 </div>
-                {dayBookings.map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    className={`${EVENT} ${KIND_CLASS[b.kind]} ${conflictsFor(b, db.bookings).some((c) => c.from <= day && day <= c.to) ? CONFLICT : ""}`}
-                    title={`${b.title} · ${project(b.projectId)?.name} · ${b.memberIds.map((id) => member(id)?.name).join(", ")}`}
-                    onClick={() => open(b)}
-                  >
-                    {b.kind === "Shoot" && <Camera size={11} strokeWidth={2.25} aria-hidden="true" />} {b.title}
-                  </button>
-                ))}
+                {dayBookings.map((b) => {
+                  const clash = conflictsFor(b, db.bookings).some((c) => c.from <= day && day <= c.to);
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      className={`${EVENT} ${KIND_CLASS[b.kind]} ${clash ? CONFLICT : ""}`}
+                      title={`${b.title} · ${project(b.projectId)?.name} · ${b.memberIds.map((id) => member(id)?.name).join(", ")}`}
+                      onClick={(e) => {
+                        const explained = explain(e, {
+                          heading: b.title,
+                          lines: [
+                            `${b.kind}, ${formatShortDate(b.start)}${b.end === b.start ? "" : ` to ${formatShortDate(b.end)}`}`,
+                            `${project(b.projectId)?.name}, ${project(b.projectId)?.client.name}`,
+                            names(b.memberIds, member),
+                            names(b.equipmentIds, equipment),
+                            b.location ?? "",
+                            clash ? "Double booking on this day" : "",
+                          ],
+                          href: `/projects/${b.projectId}?tab=schedule`,
+                        });
+                        if (!explained) open(b);
+                      }}
+                    >
+                      {b.kind === "Shoot" && <Camera size={11} strokeWidth={2.25} aria-hidden="true" />} {b.title}
+                    </button>
+                  );
+                })}
                 {deadlines.map((p) => (
-                  <Link key={p.id} href={`/projects/${p.id}`} className={`${EVENT} border-error bg-error/15 text-error`} title={`${p.name} final deadline`}>
+                  <Link key={p.id} href={`/projects/${p.id}`} className={`${EVENT} border-error bg-error/15 text-base-content`} title={`${p.name} final deadline`}
+                    onClick={(e) => explain(e, { heading: `Deadline: ${p.name}`, lines: [p.client.name, `Final delivery ${formatShortDate(day)}`], href: `/projects/${p.id}` })}>
                     <Flag size={11} strokeWidth={2.25} aria-hidden="true" /> Deadline: {p.client.name}
                   </Link>
                 ))}
                 {dues.map((d) => (
-                  <Link key={d.id} href={`/projects/${d.projectId}?tab=deliverables`} className={`${EVENT} border-warning bg-warning/15 text-warning`} title={`${d.name} due`}>
+                  <Link key={d.id} href={`/projects/${d.projectId}?tab=deliverables`} className={`${EVENT} border-warning bg-warning/15 text-warning`} title={`${d.name} due`}
+                    onClick={(e) => explain(e, { heading: `Due: ${d.name}`, lines: [`${project(d.projectId)?.name}, ${project(d.projectId)?.client.name}`, `Due ${formatShortDate(day)}`, member(d.ownerId ?? "")?.name ?? "No owner"], href: `/projects/${d.projectId}?tab=deliverables` })}>
                     Due: {d.name}
                   </Link>
                 ))}
@@ -186,7 +245,9 @@ export default function SchedulePage() {
         </div>
       </section>
 
-      <div className="flex flex-wrap gap-4 text-xs text-base-content/60">
+      <ChipTip tip={tip} />
+
+      <div className="flex flex-wrap gap-4 text-xs text-base-content/70">
         <span className="inline-flex items-center gap-1.5"><span className="status status-primary" /> Shoot</span>
         <span className="inline-flex items-center gap-1.5"><span className="status status-accent" /> Recce or review</span>
         <span className="inline-flex items-center gap-1.5"><span className="status status-success" /> Edit or voice-over</span>
@@ -195,11 +256,9 @@ export default function SchedulePage() {
         <span>Red outline: double booking</span>
       </div>
 
-      <section className={CARD}>
-        <div className={CARD_HEAD}>
-          <h2 className={CARD_TITLE}>Team and equipment bookings</h2>
-          <span className={SUB}>{monthBookings.length} this month</span>
-        </div>
+      <details>
+        <summary className="cursor-pointer text-base-content/70 hover:text-base-content">See the {monthBookings.length} bookings as a list</summary>
+        <section className={`mt-4 ${CARD}`}>
         {monthBookings.length === 0 ? (
           <p className={EMPTY}>No bookings this month. Select New booking to schedule one.</p>
         ) : (
@@ -225,7 +284,8 @@ export default function SchedulePage() {
             </table>
           </div>
         )}
-      </section>
+        </section>
+      </details>
     </div>
   );
 }

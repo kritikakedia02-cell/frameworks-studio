@@ -40,12 +40,12 @@ export function AskAnywhere() {
   return (
     <>
       <button type="button" className="btn btn-neutral btn-sm gap-3" onClick={() => dialog.current?.showModal()}>
-        Ask <kbd className="hidden font-mono text-[11px] text-base-content/50 sm:inline">⌘K</kbd>
+        Ask <kbd className="hidden font-mono text-[11px] text-base-content/70 sm:inline">⌘K</kbd>
       </button>
       <dialog ref={dialog} aria-label="Ask the studio" className="modal items-start pt-[10vh]">
         <div className="modal-box max-h-[78vh] max-w-2xl bg-base-100 p-4 sm:p-6">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-[13px] text-base-content/60">{project ? `${project.client.name} workspace` : "Whole studio"}</p>
+            <p className="text-[13px] text-base-content/70">{project ? `${project.client.name} workspace` : "Whole studio"}</p>
             <button type="button" className="btn btn-ghost btn-circle btn-xs" aria-label="Close" onClick={close}><X size={14} aria-hidden="true" /></button>
           </div>
           <CommandBox onAsk={send} label="Ask the studio" placeholder={project ? `Ask about ${project.client.name}` : "Ask, or hand over some work"} autoFocus />

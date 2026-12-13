@@ -161,7 +161,7 @@ export function RelationshipMap({ graph, focus, onFocus }: { graph: Graph; focus
       })}
 
       {layout.heads.map((h) => (
-        <text key={`${h.side}-${h.text}`} x={h.side === "left" ? h.x - 16 : h.side === "right" ? h.x + 16 : h.x} y={h.y} textAnchor={h.side === "left" ? "end" : h.side === "right" ? "start" : "middle"} className="fill-base-content/50 text-[12px]">
+        <text key={`${h.side}-${h.text}`} x={h.side === "left" ? h.x - 16 : h.side === "right" ? h.x + 16 : h.x} y={h.y} textAnchor={h.side === "left" ? "end" : h.side === "right" ? "start" : "middle"} className="fill-base-content/70 text-[12px]">
           {h.text}
         </text>
       ))}
@@ -192,16 +192,16 @@ export function RelationshipMap({ graph, focus, onFocus }: { graph: Graph; focus
             <title>{`${node.label}: ${node.sub}`}</title>
             {side === "middle" ? (
               <>
-                <rect x={-PILL / 2} y={-24} width={PILL} height={48} rx={24} className={`fill-base-200 transition-colors group-focus-visible:stroke-primary ${isFocus ? "stroke-primary" : "stroke-white/15 group-hover:stroke-primary"}`} />
+                <rect x={-PILL / 2} y={-24} width={PILL} height={48} rx={24} className={`fill-base-200 transition-colors group-focus-visible:stroke-primary ${isFocus ? "stroke-primary" : "stroke-base-content/20 group-hover:stroke-primary"}`} />
                 <text textAnchor="middle" y={-2} className="fill-base-content text-[13.5px] font-medium">{short(node.label, 27)}</text>
-                <text textAnchor="middle" y={14} className="fill-base-content/60 text-[11.5px]">{short(node.sub, 32)}</text>
+                <text textAnchor="middle" y={14} className="fill-base-content/70 text-[11.5px]">{short(node.sub, 32)}</text>
               </>
             ) : (
               <>
                 <rect x={side === "left" ? -LEFT + 4 : -12} y={-ROW / 2 + 1} width={LEFT + 8} height={ROW - 2} rx={8} className="fill-transparent group-focus-visible:stroke-primary" />
-                <circle r={4} className="fill-base-content/60 group-hover:fill-primary" />
+                <circle r={4} className="fill-base-content/70 group-hover:fill-primary" />
                 <text x={side === "left" ? -16 : 16} y={note ? -1 : 4.5} textAnchor={side === "left" ? "end" : "start"} className="fill-base-content text-[13.5px]">{short(node.label, 34)}</text>
-                {note && <text x={side === "left" ? -16 : 16} y={13} textAnchor={side === "left" ? "end" : "start"} className="fill-base-content/55 text-[11.5px]">{short(note, 42)}</text>}
+                {note && <text x={side === "left" ? -16 : 16} y={13} textAnchor={side === "left" ? "end" : "start"} className="fill-base-content/70 text-[11.5px]">{short(note, 42)}</text>}
               </>
             )}
           </g>
@@ -215,12 +215,12 @@ export function RelationshipMap({ graph, focus, onFocus }: { graph: Graph; focus
 export function ConnectionList({ graph, focus, onFocus }: { graph: Graph; focus: GraphNode | undefined; onFocus: (id: string | null) => void }) {
   const rows = focus ? neighbours(graph, focus.id) : graph.nodes.filter((n) => n.type === "project").map((node) => ({ node, edge: undefined }));
   return (
-    <ul className="divide-y divide-white/[0.07] md:hidden">
+    <ul className="divide-y divide-base-content/10 md:hidden">
       {rows.map(({ node, edge }) => (
         <li key={edge?.id ?? node.id}>
           <button type="button" className="w-full py-3 text-left" onClick={() => onFocus(node.id)}>
             {node.label}
-            <span className="block text-[13px] text-base-content/55">{edge ? `${TYPE_LABEL[node.type]}, ${edge.label}${edge.inferred && !edge.confirmed ? " (not verified)" : ""}` : node.sub}</span>
+            <span className="block text-[13px] text-base-content/70">{edge ? `${TYPE_LABEL[node.type]}, ${edge.label}${edge.inferred && !edge.confirmed ? " (not verified)" : ""}` : node.sub}</span>
           </button>
         </li>
       ))}

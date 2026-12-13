@@ -185,7 +185,7 @@ const PAGES: [RegExp, string, string][] = [
   [/workflow|lesson/, "/workflows", "Workflows"],
   [/\bmap\b|graph/, "/map", "Map"],
   [/activity|\blog\b/, "/activity", "Activity"],
-  [/overview|dashboard/, "/overview", "Overview"],
+  [/overview|dashboard/, "/studio", "Command"],
   [/deliverables/, "/deliverables", "Deliverables"],
   [/schedule|calendar/, "/schedule", "Schedule"],
   [/resources|team|equipment/, "/resources", "Resources & Team"],

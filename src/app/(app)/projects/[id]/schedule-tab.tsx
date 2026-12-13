@@ -26,11 +26,11 @@ export function ScheduleTab({ project, bookings }: { project: Project; bookings:
       </div>
       {adding && <BookingForm projectId={project.id} onDone={() => setAdding(false)} />}
       {sorted.length === 0 ? (
-        <p className="p-4 text-base-content/60">Nothing is scheduled. Book the shoot days, the crew and the kit above.</p>
+        <p className="p-4 text-base-content/70">Nothing is scheduled. Book the shoot days, the crew and the kit above.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="table table-sm">
-            <thead className="bg-base-300 text-base-content/60">
+            <thead className="bg-base-300 text-base-content/70">
               <tr><th>Dates</th><th>Booking</th><th>People</th><th>Equipment</th><th /></tr>
             </thead>
             <tbody>
@@ -44,7 +44,7 @@ export function ScheduleTab({ project, bookings }: { project: Project; bookings:
                     </td>
                     <td>
                       <div className="font-semibold">{b.title}</div>
-                      <div className="text-xs text-base-content/60">{b.kind}{b.location && ` · ${b.location}`}</div>
+                      <div className="text-xs text-base-content/70">{b.kind}{b.location && ` · ${b.location}`}</div>
                       {clashes.length > 0 && <Pill tone="red">{clashes.length} {clashes.length === 1 ? "clash" : "clashes"}</Pill>}
                     </td>
                     <td className="text-xs">{b.memberIds.map((id) => member(id)?.name).join(", ") || "—"}</td>

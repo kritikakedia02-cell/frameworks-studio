@@ -178,7 +178,7 @@ export default function NewProjectPage() {
           <section className="grid gap-3 p-5 xl:grid-cols-[220px_1fr] xl:gap-6 [&+&]:border-t [&+&]:border-base-300">
             <div>
               <h2 className="text-[15px] font-semibold">Client</h2>
-              <p className="text-base-content/60 text-xs">Who the work is for and who approves it.</p>
+              <p className="text-base-content/70 text-xs">Who the work is for and who approves it.</p>
             </div>
             <div className="grid gap-3.5 sm:grid-cols-2">
               <Field label="Client name" error={errors.clientName}>
@@ -199,7 +199,7 @@ export default function NewProjectPage() {
           <section className="grid gap-3 p-5 xl:grid-cols-[220px_1fr] xl:gap-6 [&+&]:border-t [&+&]:border-base-300">
             <div>
               <h2 className="text-[15px] font-semibold">Project</h2>
-              <p className="text-base-content/60 text-xs">What you will make and by when.</p>
+              <p className="text-base-content/70 text-xs">What you will make and by when.</p>
             </div>
             <div className="grid gap-3.5 sm:grid-cols-2">
               <Field label="Project name" error={errors.name}>
@@ -225,7 +225,7 @@ export default function NewProjectPage() {
           <section className="grid gap-3 p-5 xl:grid-cols-[220px_1fr] xl:gap-6 [&+&]:border-t [&+&]:border-base-300">
             <div>
               <h2 className="text-[15px] font-semibold">Budget</h2>
-              <p className="text-base-content/60 text-xs">Amounts in rupees, without GST.</p>
+              <p className="text-base-content/70 text-xs">Amounts in rupees, without GST.</p>
             </div>
             <div className="grid gap-3.5 sm:grid-cols-2">
               <Field label="Contract value (₹)" error={errors.contractValue}>
@@ -234,7 +234,7 @@ export default function NewProjectPage() {
               <Field label="Estimated budget (₹)" error={errors.estimatedBudget}>
                 <input className="input input-sm w-full" type="number" min={0} step={1000} inputMode="numeric" value={draft.estimatedBudget} onChange={(e) => set("estimatedBudget", e.target.value)} />
               </Field>
-              <p className="col-span-full text-base-content/60 text-xs">
+              <p className="col-span-full text-base-content/70 text-xs">
                 {contract > 0 && budget > 0 ? (
                   <>
                     Forecast project profit:{" "}
@@ -246,7 +246,7 @@ export default function NewProjectPage() {
                 )}
               </p>
               {buffer !== undefined && budget > 0 && budget !== buffered && (
-                <p className="col-span-full flex flex-wrap items-center gap-3 text-xs text-base-content/60">
+                <p className="col-span-full flex flex-wrap items-center gap-3 text-xs text-base-content/70">
                   Your studio rule adds {buffer}% to new budgets, because finished projects ran over.
                   <button type="button" className="btn btn-neutral btn-xs" onClick={() => { set("estimatedBudget", String(withBuffer)); setBuffered(withBuffer); }}>
                     Use {formatMoney(withBuffer * 100)}
@@ -259,7 +259,7 @@ export default function NewProjectPage() {
           <section className="grid gap-3 p-5 xl:grid-cols-[220px_1fr] xl:gap-6 [&+&]:border-t [&+&]:border-base-300">
             <div>
               <h2 className="text-[15px] font-semibold">Deliverables</h2>
-              <p className="text-base-content/60 text-xs">Each video or asset the client receives. You can add more later.</p>
+              <p className="text-base-content/70 text-xs">Each video or asset the client receives. You can add more later.</p>
             </div>
             <div className="flex flex-col gap-2">
               {errors.deliverables && <span className="text-xs text-error">{errors.deliverables}</span>}
@@ -308,7 +308,7 @@ export default function NewProjectPage() {
 function Field({ label, error, wide, children }: { label: string; error?: string; wide?: boolean; children: React.ReactNode }) {
   return (
     <label className={`flex flex-col gap-1.5 ${wide ? "wide" : ""}`}>
-      {label && <span className="text-xs font-medium text-base-content/60">{label}</span>}
+      {label && <span className="text-xs font-medium text-base-content/70">{label}</span>}
       {children}
       {error && <span className="text-xs text-error">{error}</span>}
     </label>

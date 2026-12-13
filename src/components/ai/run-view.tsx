@@ -23,9 +23,9 @@ export function Steps({ steps }: { steps: Step[] }) {
     <ol className="mt-3 flex flex-col gap-2.5 text-[13px]">
       {steps.map((step, i) => (
         <li key={i} className="grid gap-x-4 sm:grid-cols-[104px_1fr]">
-          <span className="text-base-content/50">{AGENTS[step.agent].name}</span>
+          <span className="text-base-content/70">{AGENTS[step.agent].name}</span>
           <span>
-            {step.did}. <span className="text-base-content/50">{step.why}</span>
+            {step.did}. <span className="text-base-content/70">{step.why}</span>
           </span>
         </li>
       ))}
@@ -39,11 +39,11 @@ export function RunView({ run, onAsk, onNavigate }: { run: Run; onAsk: (command:
   const proposals = run.proposalIds.flatMap((id) => ai.proposals.find((p) => p.id === id) ?? []);
   return (
     <article className="agent-in" aria-label={`Answer to: ${run.command}`}>
-      <p className="text-[13px] text-base-content/50">{run.command}</p>
+      <p className="text-[13px] text-base-content/70">{run.command}</p>
       <p className="mt-1.5 max-w-[60ch] text-lg leading-snug">{run.answer}</p>
 
       {run.lines.length > 0 && (
-        <ul className="mt-4 divide-y divide-white/[0.06]">
+        <ul className="mt-4 divide-y divide-base-content/10">
           {run.lines.map((line, i) => (
             <li key={i} className="flex gap-3 py-2.5">
               <ToneDot tone={line.tone} />
@@ -53,7 +53,7 @@ export function RunView({ run, onAsk, onNavigate }: { run: Run; onAsk: (command:
                 ) : (
                   <span>{line.text}</span>
                 )}
-                {line.sub && <p className="text-[13px] text-base-content/55">{line.sub}</p>}
+                {line.sub && <p className="text-[13px] text-base-content/70">{line.sub}</p>}
               </div>
             </li>
           ))}
@@ -77,7 +77,7 @@ export function RunView({ run, onAsk, onNavigate }: { run: Run; onAsk: (command:
       )}
 
       <details className="mt-4 text-base-content/80">
-        <summary className="cursor-pointer text-[13px] text-base-content/55 hover:text-base-content">How this was worked out</summary>
+        <summary className="cursor-pointer text-[13px] text-base-content/70 hover:text-base-content">How this was worked out</summary>
         <Steps steps={run.steps} />
       </details>
     </article>

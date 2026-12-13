@@ -9,9 +9,9 @@ npm test           # journey and financial-consistency tests
 npm run build
 ```
 
-Routes: `/` is the public landing page, `/signin` the demo sign-in (no accounts: it opens the demo workspace), and `/studio` the Command screen. `/map` shows how records connect, `/workflows` what the studio has learned, and `/activity` everything the agents did. The earlier Studio Overview is at `/overview`. The other screens keep their paths: `/projects`, `/deliverables`, `/schedule`, `/resources`, `/financials`. `/contact`, `/privacy` and `/terms` are placeholders.
+Routes: `/` is the public landing page, `/signin` the demo sign-in (no accounts: it opens the demo workspace), and `/studio` the Command screen. `/map` shows how records connect, `/workflows` what the studio has learned, and `/activity` everything the agents did. The other screens keep their paths: `/projects`, `/deliverables`, `/schedule`, `/resources`, `/financials`. `/contact`, `/privacy` and `/terms` are placeholders.
 
-Pricing on the landing page is indicative prototype pricing; nothing is billed. Showcase images in `public/showcase/` are screenshots of this app with its demo data. The hero photo is by Jakob Owens on Unsplash (Unsplash License).
+Pricing on the landing page is indicative prototype pricing; nothing is billed. Showcase images in `public/showcase/` are screenshots of this app with its demo data. The set photo and the project stills are from Unsplash (Unsplash License); the set photo is by Jakob Owens.
 
 The demo date is pinned to **11 Dec 2026** (`src/lib/format.ts`, `TODAY`). Seeded deadlines and "overdue" flags stay coherent whenever you show it.
 
@@ -32,7 +32,7 @@ After step 1, Part 2 step 4 below still shows a warning for 15 Dec, because of t
 
 Monthly Video Production (FW-106): ₹2,00,000 contract, five promotional videos, ₹1,20,000 actual expenses, ₹80,000 current profit before overheads, 40% margin.
 
-1. **Overview** (Records → Studio overview). Urban Plant appears in Needs attention (92% of budget used, client changes on one video) and in Upcoming deliverables.
+1. **Command.** Use the arrows to step through what needs a decision. Urban Plant appears for client changes on one video and for its budget (92% used).
 2. **Project workspace.** Projects → Monthly Video Production. Deliverables show one delivered, one in client review, one with client changes. Team, Schedule, Expenses and Activity tabs hold its history.
 3. **Financials.** Its row reads ₹2,00,000 contracted, ₹1,20,000 actual, ₹80,000 (40%) current profit and ₹70,000 (35%) forecast profit. Revenue is not recognized yet, because the project is not delivered.
 4. **Overrun.** The banner names Wedding Season Ads as over budget by ₹15,000. Choose **Over-budget projects** in the scope menu. Location is 30% of its spend, against about 18% on other projects.
@@ -43,7 +43,7 @@ Monthly Video Production (FW-106): ₹2,00,000 contract, five promotional videos
 2. **Define deliverables.** The five videos come from the form. Add more from the Deliverables tab.
 3. **Assign resources.** Team & resources tab → assign Kabir Singh, Neha Iyer, Sana Qureshi and Vikram Joshi.
 4. **Schedule production.** Schedule tab → book a shoot on **15 Dec** with Kabir and the Sony FX6. A double-booking warning appears, because both are on the Brew & Co. shoot. Move it to **7 Jan** and the warning clears. The booking appears on the Schedule screen.
-5. **Update deliverable progress.** Deliverables tab → Send for review → Approve, or Request changes, which counts a revision. Progress updates on the workspace, the Projects list and the Overview.
+5. **Update deliverable progress.** Deliverables tab → Send for review → Approve, or Request changes, which counts a revision. Progress updates on the workspace, the Projects list.
 6. **Record expenses.** Expenses tab. These five lines total ₹1,20,000:
    Crew & freelancers ₹45,000 · Equipment rental ₹30,000 · Location ₹15,000 · Post-production ₹20,000 · Travel & food ₹10,000.
 7. **View profitability.** Financials → ₹80,000 (40%) current profit, ₹70,000 (35%) forecast profit.

@@ -23,9 +23,9 @@ export function ProposalCard({ item }: { item: Proposal | Draft }) {
 
   return (
     <div className={`border-l-2 py-1 pl-4 ${status === "approved" ? "border-success" : status === "declined" ? "border-base-300" : "border-primary"}`}>
-      <p className={`font-medium ${status === "declined" ? "text-base-content/50 line-through" : ""}`}>{item.title}</p>
-      <p className="mt-0.5 text-[13px] text-base-content/60">
-        {item.why} <span className="text-base-content/50">Suggested by {AGENTS[item.agent].name}.</span>
+      <p className={`font-medium ${status === "declined" ? "text-base-content/70 line-through" : ""}`}>{item.title}</p>
+      <p className="mt-0.5 text-[13px] text-base-content/70">
+        {item.why} <span className="text-base-content/70">Suggested by {AGENTS[item.agent].name}.</span>
       </p>
 
       {effect.type === "message" && status !== "declined" && <Message to={effect.to} subject={effect.subject} body={effect.body} approved={status === "approved"} />}
@@ -49,7 +49,7 @@ export function ProposalCard({ item }: { item: Proposal | Draft }) {
         </div>
       )}
       {isProposal(item) && status !== "pending" && (
-        <p className={`mt-1.5 text-[13px] ${status === "approved" ? "text-success" : "text-base-content/50"}`}>
+        <p className={`mt-1.5 text-[13px] ${status === "approved" ? "text-success" : "text-base-content/70"}`}>
           {status === "approved" ? "Approved" : "Declined"} by {item.decidedBy}
         </p>
       )}
@@ -61,8 +61,8 @@ export function ProposalCard({ item }: { item: Proposal | Draft }) {
 function Message({ to, subject, body, approved }: { to: string; subject: string; body: string; approved: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="mt-3 max-w-xl rounded-box bg-white/[0.03] p-4 text-[13px]">
-      <p className="text-base-content/60">To {to || "a client with no email saved"}</p>
+    <div className="mt-3 max-w-xl rounded-box bg-base-content/5 p-4 text-[13px]">
+      <p className="text-base-content/70">To {to || "a client with no email saved"}</p>
       <p className="mb-3 font-medium">{subject}</p>
       <p className="whitespace-pre-wrap leading-relaxed text-base-content/80">{body}</p>
       {approved && (

@@ -79,12 +79,12 @@ export function ProgressBar({ ratio, label, tone }: { ratio: number; label?: str
   return (
     <div className="flex min-w-36 items-center gap-2.5">
       <progress
-        className={`progress h-1.5 flex-1 ${fill ? PROGRESS_TONE[fill] : "text-base-content/60"}`}
+        className={`progress h-1.5 flex-1 ${fill ? PROGRESS_TONE[fill] : "text-base-content/70"}`}
         value={pct}
         max={100}
         aria-label={label ?? formatPercent(ratio)}
       />
-      <span className="min-w-10 text-right text-xs tabular-nums text-base-content/60">{label ?? formatPercent(ratio)}</span>
+      <span className="min-w-10 text-right text-xs tabular-nums text-base-content/70">{label ?? formatPercent(ratio)}</span>
     </div>
   );
 }
@@ -93,7 +93,7 @@ export function ProgressBar({ ratio, label, tone }: { ratio: number; label?: str
 /** `relative={false}` drops the "In 9 days" line where a countdown chip already shows it. */
 export function DueDate({ day, done = false, relative = true }: { day: IsoDate; done?: boolean; relative?: boolean }) {
   const diff = daysBetween(TODAY, day);
-  const tone = done ? "" : diff < 0 ? "text-error font-medium" : diff <= 7 ? "text-warning font-medium" : "text-base-content/60";
+  const tone = done ? "" : diff < 0 ? "text-error font-medium" : diff <= 7 ? "text-warning font-medium" : "text-base-content/70";
   return (
     <div>
       <div className="whitespace-nowrap tabular-nums">{formatDate(day)}</div>
@@ -105,12 +105,12 @@ export function DueDate({ day, done = false, relative = true }: { day: IsoDate; 
 /** A daisyUI stat in a card frame. `tone` colours the value: mint for good, red for bad. */
 export function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: React.ReactNode; tone?: "positive" | "negative" }) {
   return (
-    <div className="stat kpi rounded-box border border-white/[0.06] bg-linear-to-b from-base-200 to-[#151719] px-4 py-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
-      <div className="stat-title text-xs font-medium text-base-content/60">{label}</div>
+    <div className="stat kpi rounded-box border border-base-content/10 bg-linear-to-b from-base-200 to-[var(--color-base-200)] px-4 py-4 shadow-[inset_0_1px_0_transparent]">
+      <div className="stat-title text-xs font-medium text-base-content/70">{label}</div>
       <div className={`stat-value mt-1 text-2xl font-light tracking-tight tabular-nums ${tone === "positive" ? "text-success" : tone === "negative" ? "text-error" : ""}`}>
         {value}
       </div>
-      {sub && <div className="stat-desc whitespace-normal text-xs text-base-content/60">{sub}</div>}
+      {sub && <div className="stat-desc whitespace-normal text-xs text-base-content/70">{sub}</div>}
     </div>
   );
 }
@@ -133,10 +133,10 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-6 pb-2">
       <div>
-        {breadcrumb && <div className="breadcrumbs py-0 text-xs text-base-content/60">{breadcrumb}</div>}
+        {breadcrumb && <div className="breadcrumbs py-0 text-xs text-base-content/70">{breadcrumb}</div>}
         {eyebrow && <div className="eyebrow mb-3">{eyebrow}</div>}
         <h1 className="mb-2 text-[44px] font-light leading-[1.05] tracking-[-0.03em] lg:text-[56px]">{title}</h1>
-        {subtitle && <p className="text-[15px] text-base-content/55">{subtitle}</p>}
+        {subtitle && <p className="text-[15px] text-base-content/70">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -158,7 +158,7 @@ export function StatusStrip({ cells, label }: { cells: StatusCell[]; label: stri
   return (
     <section
       aria-label={label}
-      className="stats w-full grid-flow-row grid-cols-2 overflow-hidden rounded-box border border-white/[0.06] bg-linear-to-b from-base-200 to-[#151719] shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_12px_32px_-16px_rgb(0_0_0/0.7)] sm:grid-cols-3 xl:grid-flow-col xl:grid-cols-none"
+      className="stats w-full grid-flow-row grid-cols-2 overflow-hidden rounded-box border border-base-content/10 bg-linear-to-b from-base-200 to-[var(--color-base-200)] shadow-[inset_0_1px_0_transparent,0_1px_2px_rgb(38_34_30/0.05)] sm:grid-cols-3 xl:grid-flow-col xl:grid-cols-none"
     >
       {cells.map((c) => {
         const body = (
@@ -169,7 +169,7 @@ export function StatusStrip({ cells, label }: { cells: StatusCell[]; label: stri
           </>
         );
         return c.href ? (
-          <a key={c.label} href={c.href} className="stat px-6 py-5 text-base-content no-underline transition-colors hover:bg-white/[0.03]">{body}</a>
+          <a key={c.label} href={c.href} className="stat px-6 py-5 text-base-content no-underline transition-colors hover:bg-base-content/5">{body}</a>
         ) : (
           <div key={c.label} className="stat px-6 py-5">{body}</div>
         );
@@ -184,7 +184,7 @@ export function SectionHead({ id, num, title, sub }: { id: string; num: string; 
     <div className="mt-8 flex items-baseline gap-4">
       <span className="font-mono text-sm text-primary" aria-hidden="true">{num}</span>
       <h2 id={id} className="whitespace-nowrap text-[28px] font-light tracking-[-0.02em]">{title}</h2>
-      {sub && <span className="text-[13px] text-base-content/50">{sub}</span>}
+      {sub && <span className="text-[13px] text-base-content/70">{sub}</span>}
       <span className="h-px flex-1 self-center bg-base-300" aria-hidden="true" />
     </div>
   );
@@ -209,7 +209,7 @@ export function Tabs<T extends string>({
           role="tab"
           aria-selected={t.id === active}
           onClick={() => onChange(t.id)}
-          className={`tab gap-2 whitespace-nowrap ${t.id === active ? "tab-active text-base-content [--tab-border-color:var(--color-primary)]" : "text-base-content/60"}`}
+          className={`tab gap-2 whitespace-nowrap ${t.id === active ? "tab-active text-base-content [--tab-border-color:var(--color-primary)]" : "text-base-content/70"}`}
         >
           {t.label}
           {t.count !== undefined && <span className="badge badge-ghost badge-xs">{t.count}</span>}

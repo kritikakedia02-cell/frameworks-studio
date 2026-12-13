@@ -48,7 +48,7 @@ export function BookingForm({ projectId, onDone }: { projectId?: string; onDone:
     <form className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] items-end gap-3 border-b border-base-300 bg-base-300/60 p-4" onSubmit={submit} noValidate>
       {!projectId && (
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-base-content/60">Project</span>
+          <span className="text-xs font-medium text-base-content/70">Project</span>
           <select className="select select-sm w-full" value={chosenProject} onChange={(e) => setChosenProject(e.target.value)}>
             {db.projects.filter((p) => p.status !== "Delivered").map((p) => (
               <option key={p.id} value={p.id}>{p.name} · {p.client.name}</option>
@@ -57,48 +57,48 @@ export function BookingForm({ projectId, onDone }: { projectId?: string; onDone:
         </label>
       )}
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-base-content/60">Title</span>
+        <span className="text-xs font-medium text-base-content/70">Title</span>
         <input className="input input-sm w-full" placeholder="e.g. Promo shoot day 1" value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-base-content/60">Type</span>
+        <span className="text-xs font-medium text-base-content/70">Type</span>
         <select className="select select-sm w-full" value={kind} onChange={(e) => setKind(e.target.value as BookingKind)}>
           {BOOKING_KINDS.map((k) => <option key={k}>{k}</option>)}
         </select>
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-base-content/60">Start</span>
+        <span className="text-xs font-medium text-base-content/70">Start</span>
         <input className="input input-sm w-full" type="date" value={start} onChange={(e) => { setStart(e.target.value); if (end < e.target.value) setEnd(e.target.value); }} />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-base-content/60">End</span>
+        <span className="text-xs font-medium text-base-content/70">End</span>
         <input className="input input-sm w-full" type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-base-content/60">Location</span>
+        <span className="text-xs font-medium text-base-content/70">Location</span>
         <input className="input input-sm w-full" placeholder="e.g. Andheri nursery" value={location} onChange={(e) => setLocation(e.target.value)} />
       </label>
 
       <fieldset className="col-span-full flex flex-col gap-1.5 border-0 p-0">
-        <span className="text-xs font-medium text-base-content/60">People {team.length > 0 && <span className="text-base-content/60">(project team listed first)</span>}</span>
+        <span className="text-xs font-medium text-base-content/70">People {team.length > 0 && <span className="text-base-content/70">(project team listed first)</span>}</span>
         <div className="flex flex-wrap gap-1.5">
           {people.map((m) => (
             <label key={m.id} className="badge badge-lg cursor-pointer gap-1.5 border-base-300 bg-base-300 font-normal has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:text-primary">
               <input type="checkbox" className="checkbox checkbox-xs checkbox-primary" checked={memberIds.includes(m.id)} onChange={() => toggle(memberIds, m.id, setMemberIds)} />
-              {m.name} <span className="text-base-content/60">· {m.role}</span>
+              {m.name} <span className="text-base-content/70">· {m.role}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
       <fieldset className="col-span-full flex flex-col gap-1.5 border-0 p-0">
-        <span className="text-xs font-medium text-base-content/60">Equipment</span>
+        <span className="text-xs font-medium text-base-content/70">Equipment</span>
         <div className="flex flex-wrap gap-1.5">
           {db.equipment.map((q) => (
             <label key={q.id} className="badge badge-lg cursor-pointer gap-1.5 border-base-300 bg-base-300 font-normal has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:text-primary" title={q.inMaintenance ? "In maintenance" : undefined} style={q.inMaintenance ? { opacity: 0.5 } : undefined}>
               <input type="checkbox" className="checkbox checkbox-xs checkbox-primary" disabled={q.inMaintenance} checked={equipmentIds.includes(q.id)} onChange={() => toggle(equipmentIds, q.id, setEquipmentIds)} />
               {q.name}
-              {q.inMaintenance && <span className="text-base-content/60">· maintenance</span>}
+              {q.inMaintenance && <span className="text-base-content/70">· maintenance</span>}
             </label>
           ))}
         </div>

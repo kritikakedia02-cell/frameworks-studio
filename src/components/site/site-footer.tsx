@@ -1,28 +1,24 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand";
 
+const LINKS = [["/#product", "Product"], ["/#features", "Features"], ["/#pricing", "Pricing"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"]];
+
 export function SiteFooter() {
   return (
-    <footer className="mx-auto mt-18 grid max-w-[1200px] gap-4 border-t border-base-300 px-4 py-6 md:grid-cols-[1fr_auto] md:px-8">
-      <div className="flex items-center gap-3">
-        <BrandMark size={28} />
-        <div>
-          <div className="font-bold tracking-tight">INHALT</div>
-          <div className="text-xs text-base-content/60">Creative work. Operational clarity.</div>
+    <footer className="mx-auto w-full max-w-[1344px] px-4 pb-8 md:px-8">
+      <div className="flex flex-col gap-6 border-t border-base-300 pt-8 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-3 text-lg font-semibold tracking-tight">
+          <BrandMark size={28} /> INHALT
         </div>
+        <nav aria-label="Footer" className="grid grid-cols-3 gap-x-7 text-[15px] text-base-content/75 md:flex">
+          {LINKS.map(([href, label]) => (
+            <Link key={href} href={href} className="flex min-h-11 items-center underline-offset-4 hover:text-base-content hover:underline">{label}</Link>
+          ))}
+        </nav>
       </div>
-      <nav aria-label="Footer" className="flex flex-wrap items-center gap-5 text-base-content/60">
-        <Link href="/#product" className="link-hover">Product</Link>
-        <Link href="/#features" className="link-hover">Features</Link>
-        <Link href="/#pricing" className="link-hover">Pricing</Link>
-        <Link href="/contact" className="link-hover">Contact</Link>
-        <Link href="/privacy" className="link-hover">Privacy</Link>
-        <Link href="/terms" className="link-hover">Terms</Link>
-      </nav>
-      <p className="text-xs text-base-content/60 md:col-span-2">
-        Prototype. Hero photo by{" "}
-        <a href="https://unsplash.com/@jakobowens1" target="_blank" rel="noreferrer" className="link">Jakob Owens</a> on{" "}
-        <a href="https://unsplash.com/photos/a-group-of-people-standing-around-a-camera-set-up-xKfS7Hll0Ck" target="_blank" rel="noreferrer" className="link">Unsplash</a>.
+      <p className="mt-4 text-[13px] text-base-content/75">
+        Prototype. Photographs via <a href="https://unsplash.com/license" target="_blank" rel="noreferrer" className="link">Unsplash</a>. Set photo by{" "}
+        <a href="https://unsplash.com/photos/a-group-of-people-standing-around-a-camera-set-up-xKfS7Hll0Ck" target="_blank" rel="noreferrer" className="link">Jakob Owens</a>.
       </p>
     </footer>
   );

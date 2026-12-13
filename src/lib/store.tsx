@@ -122,7 +122,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     <StoreContext.Provider value={store}>
       {children}
       {/* daisyUI toast + alert. The region stays mounted so screen readers hear each update. */}
-      <div className="toast toast-end toast-bottom z-50" role="status" aria-live="polite">
+      <div className="toast toast-end toast-bottom z-50 app:bottom-[calc(4rem+env(safe-area-inset-bottom))]" role="status" aria-live="polite">
         {toast && (
           <div key={toast.id} className="alert border border-base-300 bg-base-content py-2.5 font-medium text-base-100 shadow-lg">
             {toast.text}

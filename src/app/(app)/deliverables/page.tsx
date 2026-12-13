@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { deliverableCounts, isDeliverableOverdue, progressOf } from "@/lib/calc";
-import { addDays, formatPercent, TODAY } from "@/lib/format";
-import { CountsLine } from "@/components/production";
+import { isDeliverableOverdue } from "@/lib/calc";
 import { CARD, PAGE, SUB, TOOLBAR } from "@/components/ds";
 import { useStore } from "@/lib/store";
 import { APPROVALS, DELIVERABLE_STATUSES, type Approval, type DeliverableStatus } from "@/lib/types";
 import { DeliverablesTable } from "@/components/deliverables-table";
-import { PageHeader, StatusStrip } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 
 export default function DeliverablesPage() {
   const { db } = useStore();
@@ -28,34 +26,13 @@ export default function DeliverablesPage() {
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
   const open = db.deliverables.filter((d) => d.status !== "Delivered");
-  // Counts for the chosen project ignore the other filters, so they match the workspace and dashboard.
-  const scoped = db.deliverables.filter((d) => projectId === "all" || d.projectId === projectId);
-  const scopeCounts = deliverableCounts(scoped);
-  const scopeName = projectId === "all" ? "All projects" : (db.projects.find((p) => p.id === projectId)?.name ?? "Project");
+  const late = open.filter((d) => isDeliverableOverdue(d)).length;
 
   return (
     <div className={PAGE}>
       <PageHeader
-        eyebrow={<>Delivery board · {db.deliverables.length} deliverables · {new Set(db.deliverables.map((d) => d.projectId)).size} productions</>}
         title="Deliverables"
-        subtitle="Every video and asset owed to clients, from first cut to client sign-off."
-      />
-
-      <StatusStrip
-        label="Delivery status"
-        cells={[
-          { label: "Open", value: open.length, sub: `${db.deliverables.length - open.length} delivered` },
-          { label: "In production", value: open.filter((d) => d.status === "In progress").length, sub: "being made" },
-          { label: "Awaiting client", value: db.deliverables.filter((d) => d.approval === "Pending").length, sub: "for approval", tone: "amber" },
-          { label: "Revisions", value: db.deliverables.filter((d) => d.approval === "Changes requested").length, sub: "changes requested", tone: "amber" },
-          { label: "Due · 7 days", value: open.filter((d) => d.dueDate >= TODAY && d.dueDate <= addDays(TODAY, 7)).length, sub: "deliverables" },
-          {
-            label: "Overdue",
-            value: open.filter((d) => isDeliverableOverdue(d)).length,
-            sub: "past due date",
-            tone: open.some((d) => isDeliverableOverdue(d)) ? "red" : "green",
-          },
-        ]}
+        subtitle={`${open.length} still to deliver, ${db.deliverables.filter((d) => d.approval === "Pending").length} waiting on a client.${late > 0 ? ` ${late} overdue.` : ""}`}
       />
 
       <div className={TOOLBAR}>
@@ -80,11 +57,6 @@ export default function DeliverablesPage() {
         </select>
         <span className={`ml-auto ${SUB}`}>{rows.length} shown</span>
       </div>
-
-      <p className="text-xs" aria-live="polite">
-        <strong>{scopeName}:</strong> {scopeCounts.total} deliverables · <CountsLine counts={scopeCounts} /> ·{" "}
-        <span className="text-base-content/60">{formatPercent(progressOf(scoped).ratio)} progress, weighted by stage. Counts include rows the filters hide.</span>
-      </p>
 
       <section className={CARD}>
         <DeliverablesTable deliverables={rows} showProject emptyText="No deliverables match these filters. Change a filter to see more." />

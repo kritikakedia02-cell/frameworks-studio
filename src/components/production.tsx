@@ -43,7 +43,7 @@ const TONE: Record<Tint, string> = {
   violet: "text-accent",
   amber: "text-warning",
   green: "text-success",
-  grey: "text-base-content/60",
+  grey: "text-base-content/70",
 };
 const FILL: Record<Tint, string> = {
   blue: "bg-info",
@@ -86,7 +86,7 @@ export function ProjectCell({ project, sub }: { project: Pick<Project, "type" | 
       <ProjectThumb project={project} />
       <div className="min-w-0">
         <div className="font-semibold">{project.name}</div>
-        <div className="text-xs text-base-content/60">{sub ?? <>{project.client.name} · {project.type}</>}</div>
+        <div className="text-xs text-base-content/70">{sub ?? <>{project.client.name} · {project.type}</>}</div>
       </div>
     </div>
   );
@@ -175,7 +175,7 @@ export function DeliverableSummary({ counts, ratio, compact = false }: { counts:
     <div className="min-w-[150px]">
       <ProgressBar ratio={ratio} label={`${counts.delivered}/${counts.total} delivered`} />
       {/* One line in table cells; free to wrap in narrow tiles. */}
-      <div className={`text-xs text-base-content/60 ${compact ? "whitespace-nowrap" : ""}`}>
+      <div className={`text-xs text-base-content/70 ${compact ? "whitespace-nowrap" : ""}`}>
         {compact ? `${counts.inProgress} in progress · ${counts.notStarted} not started` : <CountsLine counts={counts} />}
       </div>
     </div>
@@ -186,7 +186,7 @@ export function CountsLine({ counts }: { counts: DeliverableCounts }) {
   return (
     <>
       <span className="text-success">{counts.delivered} delivered</span> · <span className="text-info">{counts.inProgress} in progress</span> ·{" "}
-      <span className="text-base-content/60">{counts.notStarted} not started</span>
+      <span className="text-base-content/70">{counts.notStarted} not started</span>
     </>
   );
 }
@@ -231,7 +231,7 @@ export function StageRail({ status }: { status: Project["status"] }) {
           <li
             key={stage}
             aria-current={i === at ? "step" : undefined}
-            className={`step ${i <= at ? "step-primary" : ""} ${i === at ? "font-semibold text-base-content" : i < at ? "text-base-content/60" : "text-base-content/40"}`}
+            className={`step ${i <= at ? "step-primary" : ""} ${i === at ? "font-semibold text-base-content" : i < at ? "text-base-content/70" : "text-base-content/70"}`}
           >
             {stage}
           </li>

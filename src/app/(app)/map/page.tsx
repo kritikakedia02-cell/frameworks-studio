@@ -71,7 +71,7 @@ function OrganisationMap() {
       <div>
         <RelationshipMap graph={graph} focus={focus} onFocus={setFocus} />
         <ConnectionList graph={graph} focus={focus} onFocus={setFocus} />
-        <p className="mt-4 flex items-center gap-2 text-[13px] text-base-content/55">
+        <p className="mt-4 flex items-center gap-2 text-[13px] text-base-content/70">
           <svg width="28" height="4" aria-hidden="true"><path d="M0 2H28" className="stroke-warning [stroke-dasharray:4_4]" strokeWidth="1.5" /></svg>
           Worked out by the agents and not verified yet
         </p>
@@ -80,12 +80,12 @@ function OrganisationMap() {
       <div className="grid gap-12 lg:grid-cols-2">
         <section aria-labelledby="verify">
           <h2 id="verify" className="text-xl font-light tracking-tight">{guesses.length === 0 ? "Nothing to verify" : `${guesses.length} to verify`}</h2>
-          <ul className="mt-2 divide-y divide-white/[0.07]">
+          <ul className="mt-2 divide-y divide-base-content/10">
             {guesses.slice(0, all ? undefined : FIRST).map((edge) => (
               <li key={edge.id} className="flex items-start justify-between gap-4 py-3.5">
                 <div>
                   <p>{edge.claim}</p>
-                  <p className="text-[13px] text-base-content/55">{edge.evidence}{edge.assign && " Confirming adds them to the team."}</p>
+                  <p className="text-[13px] text-base-content/70">{edge.evidence}{edge.assign && " Confirming adds them to the team."}</p>
                 </div>
                 {can("ops.write") && (
                   <div className="flex shrink-0 gap-1">
@@ -101,13 +101,13 @@ function OrganisationMap() {
 
         <section aria-labelledby="missing">
           <h2 id="missing" className="text-xl font-light tracking-tight">{gaps.length === 0 ? "Nothing is missing" : "Missing or at risk"}</h2>
-          <ul className="mt-2 divide-y divide-white/[0.07]">
+          <ul className="mt-2 divide-y divide-base-content/10">
             {gaps.map((gap) => (
               <li key={gap.id} className="flex gap-3 py-3.5">
                 <ToneDot tone={gap.severity === "high" ? "bad" : undefined} />
                 <div>
                   <Link href={gap.href} className="hover:underline">{gap.text}</Link>
-                  <p className="text-[13px] text-base-content/55">{gap.why}</p>
+                  <p className="text-[13px] text-base-content/70">{gap.why}</p>
                 </div>
               </li>
             ))}

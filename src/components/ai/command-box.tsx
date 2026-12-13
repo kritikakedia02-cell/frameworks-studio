@@ -33,7 +33,7 @@ export function CommandBox({
   return (
     <form
       onSubmit={submit}
-      className={`flex items-center gap-2 rounded-full border border-white/[0.12] bg-base-200 transition-[border-color,box-shadow] duration-200 focus-within:border-primary/60 focus-within:shadow-[0_0_0_4px_rgb(199_243_107/0.08)] ${large ? "py-2 pl-6 pr-2" : "py-1 pl-4 pr-1"}`}
+      className={`flex items-center gap-2 rounded-full border border-base-content/20 bg-base-200 transition-[border-color,box-shadow] duration-200 focus-within:border-primary/60 focus-within:shadow-[0_0_0_4px_rgb(173_79_38/0.12)] ${large ? "py-2 pl-6 pr-2" : "py-1 pl-4 pr-1"}`}
     >
       <input
         ref={input}
@@ -44,7 +44,7 @@ export function CommandBox({
         maxLength={600}
         autoComplete="off"
         autoFocus={autoFocus}
-        className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-base-content/50 ${large ? "h-11 text-base md:text-lg" : "h-9 text-base md:text-sm"}`}
+        className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-base-content/70 ${large ? "h-11 text-base md:text-lg" : "h-9 text-base md:text-sm"}`}
       />
       <button type="submit" aria-label="Ask" disabled={busy !== null || !text.trim()} className={`btn btn-primary btn-circle ${large ? "" : "btn-sm"}`}>
         {busy ? <span className="loading loading-spinner loading-xs" aria-hidden="true" /> : <ArrowUp size={large ? 20 : 16} aria-hidden="true" />}

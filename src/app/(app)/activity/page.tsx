@@ -30,11 +30,11 @@ export default function ActivityPage() {
     <div className={PAGE}>
       <PageHeader title="What the agents did" subtitle="Every request, proposal and decision, with the reason behind it. Agents cannot change a record without an approval listed here." />
 
-      <dl className="grid gap-x-10 gap-y-4 border-y border-white/[0.07] py-6 text-[13px] sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="grid gap-x-10 gap-y-4 border-y border-base-content/10 py-6 text-[13px] sm:grid-cols-2 lg:grid-cols-3">
         {(Object.keys(AGENTS) as AgentId[]).map((id) => (
           <div key={id}>
             <dt className="font-medium">{AGENTS[id].name}</dt>
-            <dd className="text-base-content/55">{AGENTS[id].job}</dd>
+            <dd className="text-base-content/70">{AGENTS[id].job}</dd>
           </div>
         ))}
       </dl>
@@ -48,25 +48,25 @@ export default function ActivityPage() {
           <option value="all">All types</option>
           {Object.entries(KINDS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
-        <span className="text-[13px] text-base-content/55">{rows.length} {rows.length === 1 ? "entry" : "entries"}</span>
+        <span className="text-[13px] text-base-content/70">{rows.length} {rows.length === 1 ? "entry" : "entries"}</span>
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-base-content/55">{ai.log.length === 0 ? "Nothing yet. Ask something on the Command screen and it is recorded here." : "Nothing matches these filters."}</p>
+        <p className="text-base-content/70">{ai.log.length === 0 ? "Nothing yet. Ask something on the Command screen and it is recorded here." : "Nothing matches these filters."}</p>
       ) : (
-        <ol className="divide-y divide-white/[0.07]">
+        <ol className="divide-y divide-base-content/10">
           {rows.map((l) => {
             const run = l.runId ? ai.runs.find((r) => r.id === l.runId) : undefined;
             return (
               <li key={l.id} className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[130px_120px_1fr]">
-                <span className="text-[13px] tabular-nums text-base-content/55">{formatDateTime(l.at)}</span>
-                <span className="text-[13px] text-base-content/55">{l.kind === "request" ? `Asked by ${l.by}` : l.kind === "proposal" ? AGENTS[l.agent].name : `By ${l.by}`}</span>
+                <span className="text-[13px] tabular-nums text-base-content/70">{formatDateTime(l.at)}</span>
+                <span className="text-[13px] text-base-content/70">{l.kind === "request" ? `Asked by ${l.by}` : l.kind === "proposal" ? AGENTS[l.agent].name : `By ${l.by}`}</span>
                 <div>
                   <p>{l.title}</p>
-                  <p className="text-[13px] text-base-content/55">{l.why}{l.projectId && project(l.projectId) ? ` (${project(l.projectId)!.client.name})` : ""}</p>
+                  <p className="text-[13px] text-base-content/70">{l.why}{l.projectId && project(l.projectId) ? ` (${project(l.projectId)!.client.name})` : ""}</p>
                   {run && (
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-[13px] text-base-content/55 hover:text-base-content">What each agent did</summary>
+                      <summary className="cursor-pointer text-[13px] text-base-content/70 hover:text-base-content">What each agent did</summary>
                       <Steps steps={run.steps} />
                     </details>
                   )}

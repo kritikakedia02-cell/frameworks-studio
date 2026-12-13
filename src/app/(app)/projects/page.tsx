@@ -1,16 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { deliverableCounts, isOverdue, projectFinancials, projectProgress } from "@/lib/calc";
-import { addDays, formatMoney, formatPercent, TODAY } from "@/lib/format";
+import { deliverableCounts, isOverdue, projectFinancials } from "@/lib/calc";
+import { addDays, formatMoney, relativeDue, TODAY } from "@/lib/format";
 import { useSession } from "@/lib/session";
+import { stillFor } from "@/lib/stills";
 import { useStore } from "@/lib/store";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/types";
-import { DueDate, Icon, PageHeader, Pill, ProgressBar, ProjectStatusPill } from "@/components/ui";
-import { Countdown, DeliverableSummary, ProjectThumb } from "@/components/production";
-import { CARD, CELL_TITLE, CODE, EMPTY, PAGE, ROW_LINK, SUB, TABLE, THEAD, TOOLBAR } from "@/components/ds";
+import { Icon, PageHeader } from "@/components/ui";
+import { EMPTY, PAGE, SUB, TOOLBAR } from "@/components/ds";
 
 type DeadlineFilter = "all" | "30" | "overdue";
 
@@ -18,7 +18,6 @@ export default function ProjectsPage() {
   const { db } = useStore();
   const { can } = useSession();
   const seesMoney = can("finance.view");
-  const router = useRouter();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<ProjectStatus | "all" | "active">("all");
   const [deadline, setDeadline] = useState<DeadlineFilter>("all");
@@ -42,9 +41,7 @@ export default function ProjectsPage() {
   return (
     <div className={PAGE}>
       <PageHeader
-        eyebrow={<>Productions · {db.projects.filter((p) => p.status !== "Delivered" && p.status !== "On hold").length} active · {db.projects.filter((p) => p.status === "Delivered").length} delivered · {db.projects.filter((p) => isOverdue(p)).length} overdue</>}
         title="Projects"
-        subtitle={`${db.projects.length} client productions, from brief to delivery.`}
         actions={
           can("ops.write") && (
             <Link href="/projects/new" className="btn btn-primary">
@@ -91,75 +88,30 @@ export default function ProjectsPage() {
         <span className={`ml-auto ${SUB}`}>{rows.length} shown</span>
       </div>
 
-      <section className={CARD}>
-        <div className="overflow-x-auto">
-          <table className={TABLE}>
-            <thead className={THEAD}>
-              <tr>
-                <th>Project</th>
-                <th>Stage</th>
-                <th>Deadline</th>
-                <th>Deliverables</th>
-                {seesMoney && (
-                  <>
-                    <th className="text-right">Contract value</th>
-                    <th>Budget utilization</th>
-                    <th className="text-right" title="Current profit before overheads ÷ contract value">Project margin</th>
-                  </>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((p) => {
-                const prog = projectProgress(p.id, db.deliverables);
-                const f = projectFinancials(p, db.expenses);
-                return (
-                  <tr key={p.id} className={ROW_LINK} onClick={() => router.push(`/projects/${p.id}`)}>
-                    <td>
-                      <div className="flex items-center gap-3">
-                        <ProjectThumb project={p} />
-                        <div className="min-w-0">
-                          <Link href={`/projects/${p.id}`} className={CELL_TITLE} onClick={(e) => e.stopPropagation()}>
-                            {p.name}
-                          </Link>
-                          <div className={SUB}><span className={CODE}>{p.code}</span> · {p.client.name} · {p.type}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td><ProjectStatusPill status={p.status} /></td>
-                    <td>
-                      <div className="flex items-center gap-2 whitespace-nowrap">
-                        <DueDate day={p.deadline} done={p.status === "Delivered"} relative={false} />
-                        <Countdown day={p.deadline} done={p.status === "Delivered"} />
-                      </div>
-                    </td>
-                    <td><DeliverableSummary ratio={prog.ratio} counts={deliverableCounts(db.deliverables.filter((d) => d.projectId === p.id))} compact /></td>
-                    {seesMoney && (
-                      <>
-                        <td className="text-right tabular-nums">{formatMoney(p.contractValue)}</td>
-                        <td>
-                          <ProgressBar ratio={f.budgetUsed} tone={f.overrun > 0 ? "over" : undefined} />
-                          {f.overrun > 0 && <Pill tone="red">Over budget by {formatMoney(f.overrun)}</Pill>}
-                        </td>
-                        <td className={`text-right tabular-nums ${f.profit < 0 ? "text-error" : ""}`}>{formatPercent(f.margin)}</td>
-                      </>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {rows.length === 0 && (
-            <p className={EMPTY}>
-              {filtered ? "No projects match these filters. Clear the filters to see all projects." : "No projects yet. Select New project to add the first one."}
-            </p>
-          )}
-        </div>
-      </section>
-      {seesMoney && <p className={SUB}>
-        Project margin = (contract value − current expenses) ÷ contract value, before overheads. Open projects will spend more, so see{" "}
-        <Link href="/financials" className="link">Financials</Link> for the forecast.
-      </p>}
+      <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map((p) => {
+          const counts = deliverableCounts(db.deliverables.filter((d) => d.projectId === p.id));
+          const overrun = seesMoney ? projectFinancials(p, db.expenses).overrun : 0;
+          const due = p.status === "Delivered" ? "Finished" : relativeDue(p.deadline).replace("In ", "Due in ");
+          return (
+            <li key={p.id}>
+              <Link href={`/projects/${p.id}`} className="group block">
+                <div className="relative aspect-[3/2] overflow-hidden rounded-box bg-base-300">
+                  <Image src={stillFor(p)} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]" />
+                </div>
+                <h2 className="mt-3 text-[17px] font-medium tracking-tight">{p.name}</h2>
+                <p className="text-base-content/70">{p.client.name}. {due}, {counts.delivered} of {counts.total} delivered.</p>
+                {overrun > 0 && <p className="text-error">Over budget by {formatMoney(overrun)}</p>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {rows.length === 0 && (
+        <p className={EMPTY}>
+          {filtered ? "No projects match these filters. Clear the filters to see all projects." : "No projects yet. Select New project to add the first one."}
+        </p>
+      )}
     </div>
   );
 }

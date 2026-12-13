@@ -5,47 +5,78 @@
 
 @import "tailwindcss";
 
-/* Built-in daisyUI themes are off: INHALT has exactly one, dark-first. */
+/* Styles for the dark theme (dark:) and for mobile view (app:). src/lib/display.ts sets both on <html>. */
+@custom-variant dark (&:where([data-theme="ink"], [data-theme="ink"] *));
+@custom-variant app (&:where([data-view="app"], [data-view="app"] *));
+
+/* Built-in daisyUI themes are off: INHALT has two of its own, paper (light) and ink (dark). */
 @plugin "daisyui" {
   themes: false;
   logs: false;
 }
 
+/* Ink: the paper theme after dark. Warm charcoal, cream text and a lighter orange that stays readable. */
 @plugin "daisyui/theme" {
-  name: "studio";
-  default: true;
-  prefersdark: true;
+  name: "ink";
+  default: false;
+  prefersdark: false;
   color-scheme: dark;
+  --color-base-100: #1b1815;
+  --color-base-200: #25211d;
+  --color-base-300: #393229;
+  --color-base-content: #f1eadf;
+  --color-primary: #e39062;
+  --color-primary-content: #1b1815;
+  --color-neutral: #393229;
+  --color-neutral-content: #f1eadf;
+  --color-secondary: #f1eadf;
+  --color-secondary-content: #1b1815;
+  --color-accent: #bda7ec;
+  --color-accent-content: #1b1815;
+  --color-info: #9bb8ee;
+  --color-info-content: #1b1815;
+  --color-success: #7cc7ae;
+  --color-success-content: #1b1815;
+  --color-warning: #e5ae5f;
+  --color-warning-content: #1b1815;
+  --color-error: #f2897c;
+  --color-error-content: #1b1815;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
 
-  /* Surfaces: daisyUI paints the page with base-100, so Deep Black is base-100 and the graphites step up from it. */
-  --color-base-100: #0d0e10; /* Deep Black: page canvas */
-  --color-base-200: #191b1f; /* Elevated Graphite: cards, panels, sidebar */
-  --color-base-300: #24272d; /* Slate Graphite: secondary surfaces, hover */
-  --color-base-content: #e8e5de; /* Warm Ivory: primary text */
-
-  /* Electric Lime: primary actions, active navigation, key highlights only. */
-  --color-primary: #c7f36b;
-  --color-primary-content: #0d0e10;
-  /* Neutral = Slate: the default secondary button and quiet chips. */
-  --color-neutral: #24272d;
-  --color-neutral-content: #e8e5de;
-  /* Secondary and accent are rare: ivory for a high-contrast alternative, violet for pre-production. */
-  --color-secondary: #e8e5de;
-  --color-secondary-content: #0d0e10;
-  --color-accent: #b9a3f0;
-  --color-accent-content: #0d0e10;
-
-  /* Semantic states. Amber = warnings and deadlines, Mint = done. */
-  --color-info: #93b4f2;
-  --color-info-content: #0d0e10;
-  --color-success: #72c9b0;
-  --color-success-content: #0d0e10;
-  --color-warning: #e5a45b;
-  --color-warning-content: #0d0e10;
-  --color-error: #f08a7e;
-  --color-error-content: #0d0e10;
-
-  /* Shape: 8px fields and chips, 14px boxes. Depth comes from the card recipe in ds.ts, not daisyUI's 3D effect. */
+/* Paper: the default theme. Off-white, charcoal and burnt orange. */
+@plugin "daisyui/theme" {
+  name: "paper";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #f5f0e7; /* Paper: page */
+  --color-base-200: #fcf9f4; /* Lighter sheet: cards, menus, fields */
+  --color-base-300: #e8e0d2; /* Edges and hover */
+  --color-base-content: #26221e; /* Charcoal */
+  --color-primary: #ad4f26; /* Burnt orange */
+  --color-primary-content: #fff9f2;
+  --color-neutral: #e8e0d2;
+  --color-neutral-content: #26221e;
+  --color-secondary: #26221e;
+  --color-secondary-content: #f5f0e7;
+  --color-accent: #654b9a;
+  --color-accent-content: #fff9f2;
+  --color-info: #33558c;
+  --color-info-content: #fff9f2;
+  --color-success: #2b6652;
+  --color-success-content: #fff9f2;
+  --color-warning: #855400;
+  --color-warning-content: #fff9f2;
+  --color-error: #ad2a20;
+  --color-error-content: #fff9f2;
   --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
   --radius-box: 0.875rem;
@@ -71,7 +102,7 @@
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
   }
 
   /* The clapper stripe: the shell's signature band. */
@@ -82,6 +113,11 @@
 
 /* Base: the app's type size and focus ring. Everything else comes from daisyUI, Tailwind and the brand classes above. */
 @layer base {
+  /* The phone screen of mobile view: phones do not show a scrollbar. */
+  html[data-phone] {
+    scrollbar-width: none;
+  }
+
   /* Tailwind's reset makes svg a block; icons here sit inline in text. */
   :where(svg) {
     display: inline-block;
@@ -96,7 +132,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Keyboard focus: a lime ring, visible on every surface. */
+  /* Keyboard focus: an orange ring, visible on every surface. */
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
@@ -104,7 +140,7 @@
 }
 
 /*
- * Buttons: pill-shaped and medium weight. Primary carries a soft lime glow; neutral is a quiet glass edge.
+ * Buttons: pill-shaped and medium weight. Neutral is a quiet edge.
  * Unlayered on purpose: daisyUI's button layer outranks @layer components. It sets each corner from
  * --radius-field and the shadow from --btn-shadow, so those are the variables to set.
  */
@@ -114,15 +150,14 @@
   letter-spacing: -0.005em;
 }
 .btn-primary {
-  --btn-shadow: 0 0 0 1px color-mix(in oklab, var(--color-primary) 35%, transparent),
-    0 10px 28px -10px color-mix(in oklab, var(--color-primary) 60%, transparent);
+  --btn-shadow: none;
 }
 .btn-neutral {
-  --btn-bg: rgb(255 255 255 / 0.04);
-  --btn-border: rgb(255 255 255 / 0.1);
+  --btn-bg: color-mix(in oklab, var(--color-base-content) 4%, transparent);
+  --btn-border: color-mix(in oklab, var(--color-base-content) 16%, transparent);
 }
 .btn-neutral:hover {
-  --btn-bg: rgb(255 255 255 / 0.08);
+  --btn-bg: color-mix(in oklab, var(--color-base-content) 9%, transparent);
 }
 
 /* Agent output settles in. Map lines fade in when the focus changes. */
@@ -143,5 +178,33 @@
   }
   .map-draw {
     animation: map-draw 0.5s ease-out;
+  }
+}
+
+/* Public homepage: the headline rises once on load, and an iris opens on the set photo as it scrolls in. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise > * {
+    animation: agent-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .rise > :nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .rise > :nth-child(n + 3) {
+    animation-delay: 180ms;
+  }
+  @supports (animation-timeline: view()) {
+    .iris {
+      animation: iris linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 48%;
+    }
+  }
+}
+@keyframes iris {
+  from {
+    clip-path: circle(6%);
+  }
+  to {
+    clip-path: circle(75%);
   }
 }

@@ -16,7 +16,7 @@ export function ProductionTimeline({ project, bookings, deliverables }: { projec
   const showToday = TODAY >= from && TODAY <= to;
 
   const ROW = "grid grid-cols-[88px_1fr] items-center gap-3";
-  const LABEL = "text-xs text-base-content/60";
+  const LABEL = "text-xs text-base-content/70";
   const TRACK = "relative h-6 rounded-md bg-base-300";
   const TODAY_LINE = "absolute -bottom-[3px] -top-[3px] w-0 border-l border-dashed border-base-content";
   const TICK = "absolute top-[5px] -ml-0.5 h-3.5 w-1 rounded-sm";
@@ -53,12 +53,12 @@ export function ProductionTimeline({ project, bookings, deliverables }: { projec
           {showToday && <span className={TODAY_LINE} style={{ left: left(TODAY) }} />}
         </div>
       </div>
-      <div className="relative ml-[100px] flex justify-between text-xs text-base-content/60">
+      <div className="relative ml-[100px] flex justify-between text-xs text-base-content/70">
         <span>{formatShortDate(from)}</span>
         {showToday && <span className="absolute -translate-x-1/2 text-base-content" style={{ left: left(TODAY) }}>Today</span>}
         <span>{formatShortDate(to)}</span>
       </div>
-      <div className="flex flex-wrap gap-4 text-xs text-base-content/60">
+      <div className="flex flex-wrap gap-4 text-xs text-base-content/70">
         <span className="inline-flex items-center gap-1.5"><span className="status status-primary" /> Shoot</span>
         <span className="inline-flex items-center gap-1.5"><span className="status bg-base-content/40" /> Edit, recce, review</span>
         <span className="inline-flex items-center gap-1.5"><span className="status status-warning" /> Deliverable due</span>
